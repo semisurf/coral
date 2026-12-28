@@ -38,7 +38,11 @@ export class WorldState {
     this.snapshot = {
       map,
       units,
-      stockpiles: { humans: EMPTY_STOCKPILE, robots: EMPTY_STOCKPILE },
+      stockpiles: {
+        humans: EMPTY_STOCKPILE,
+        robots: EMPTY_STOCKPILE,
+        hybrids: EMPTY_STOCKPILE,
+      },
     };
   }
 

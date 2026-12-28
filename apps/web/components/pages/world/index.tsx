@@ -216,7 +216,12 @@ function SelectionInfo({ selected, world, onClose }: SelectionInfoProps) {
       <UnitInfo
         unit={unit}
         number={
-          units.filter(({ type }) => type === unit.type).indexOf(unit) + 1
+          units
+            .filter(
+              ({ type, civilisation }) =>
+                type === unit.type && civilisation === unit.civilisation,
+            )
+            .indexOf(unit) + 1
         }
         isAfloat={isAfloat}
         onClose={onClose}

@@ -134,14 +134,14 @@ export class UnitRenderer {
     return undefined;
   }
 
-  private imageFor({ id, type }: Unit): Phaser.GameObjects.Image {
-    let image = this.images.get(id);
+  private imageFor(unit: Unit): Phaser.GameObjects.Image {
+    let image = this.images.get(unit.id);
     if (!image) {
       image = this.scene.add
-        .image(0, 0, unitKey(type))
+        .image(0, 0, unitKey(unit))
         .setOrigin(0.5, 1)
         .setScale(1 / ASSET_SCALE);
-      this.images.set(id, image);
+      this.images.set(unit.id, image);
     }
     return image;
   }

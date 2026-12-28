@@ -3,7 +3,12 @@ import { DetailsPanel } from "@/components/common/details-panel";
 import { resourceLabels } from "@/components/common/resource-icon";
 import { BUILDINGS, isFinished, type Building } from "@/game/config/buildings";
 import { OBJECT_RESOURCES } from "@/game/config/resources";
-import type { ObjectType, TerrainType, Tile } from "@/game/config/starter-map";
+import type {
+  ObjectType,
+  StructureType,
+  TerrainType,
+  Tile,
+} from "@/game/config/starter-map";
 import { RESIDENT_COST, RESIDENTS } from "@/game/config/units";
 
 const terrainLabels: Record<TerrainType, string> = {
@@ -16,6 +21,8 @@ const terrainLabels: Record<TerrainType, string> = {
   circuit: "Circuit floor",
   dock: "Port",
   "dock-metal": "Port",
+  pavement: "Pavement",
+  road: "Road",
 };
 
 const objectLabels: Record<ObjectType, string> = {
@@ -30,6 +37,14 @@ const objectLabels: Record<ObjectType, string> = {
   "power-core": "Power core",
 };
 
+const structureLabels: Record<StructureType, string> = {
+  charger: "Robot charger",
+  tower: "Tower",
+  apartment: "Apartments",
+  greenhouse: "Greenhouse",
+  fountain: "Fountain",
+};
+
 function describeBuilding(building: Building): string {
   const name = buildingLabels[building.type];
   const label =
@@ -39,8 +54,8 @@ function describeBuilding(building: Building): string {
   return `${label}, ${Math.floor(done * 100)}% built`;
 }
 
-function describeObject({ object, regrowth, hasCharger }: Tile): string {
-  if (hasCharger) return "Robot charger";
+function describeObject({ object, regrowth, structure }: Tile): string {
+  if (structure) return structureLabels[structure];
   if (object) return objectLabels[object.type];
   if (regrowth) return `${objectLabels[regrowth.type]}, coming back`;
   return "None";
@@ -68,7 +83,7 @@ export function TileInfo({ tile, onClose }: TileInfoProps) {
                 building.owner === "robots" ? "Robot" : "Settler",
                 building.hasResident
                   ? "Moved in"
-                  : `Waiting for ${RESIDENT_COST} ${RESIDENTS[building.owner].supply}`,
+                  : `Waiting for ${RESIDENT_COST} ${RESIDENTS[building.owner]?.supply}`,
               ] as const,
             ]
           : []),

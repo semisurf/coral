@@ -25,6 +25,7 @@ function pay(
   owner: Civilisation,
 ): Stockpile | undefined {
   const cost = BUILDINGS[type].cost[owner];
+  if (!cost) return undefined;
   const left = { ...stockpile };
   for (const resource of RESOURCE_TYPES) {
     left[resource] -= cost[resource] ?? 0;
@@ -47,7 +48,8 @@ function planBuilding(
 
   if (unit.satiety === 0) return "too-weak";
   const owner = unit.civilisation;
-  const { site, limit } = BUILDINGS[type];
+  const { site, limit, cost } = BUILDINGS[type];
+  if (!cost[owner]) return "cannot-build";
   if (countBuildings(state, type, owner) >= limit) return "limit-reached";
   if (site === "port") {
     if (!isBerth(state.map, target)) return "needs-port";
@@ -59,7 +61,7 @@ function planBuilding(
   const isTaken =
     tile.object ||
     tile.building ||
-    tile.hasCharger ||
+    tile.structure ||
     isReserved(state.units, unit, target) ||
     state.units.some((other) => isUnitOn(other, target));
   if (isTaken) return "occupied";

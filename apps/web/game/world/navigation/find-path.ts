@@ -7,8 +7,8 @@ import type { WorldSnapshot } from "../state/world-state";
 import { isReserved, isUnitOn } from "./unit-tiles";
 
 /** Whether something fills a tile. A finished boat can be boarded. */
-export function isOccupied({ object, building, hasCharger }: Tile): boolean {
-  if (object || hasCharger) return true;
+export function isOccupied({ object, building, structure }: Tile): boolean {
+  if (object || structure) return true;
   return (
     building !== undefined &&
     !(building.type === "boat" && isFinished(building))

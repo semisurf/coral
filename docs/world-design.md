@@ -6,7 +6,7 @@
 - **Future:** A futuristic world featuring advanced cities, robotics, automation, industrial infrastructure and technological evolution.
 - **Space:** An interplanetary world featuring planets, moons, asteroids and space stations, focused on exploration, colonisation and extraterrestrial resources.
 
-The first playable map holds a Nature island and, to the east, a Future island. They share one world. Each island has one port, and boats can only be built, boarded, parked and landed there.
+The first playable map holds a Nature island, a Future island to the east, and a city island to the north that humans and robots share. They share one world. Each island has one port, and boats can only be built, boarded, parked and landed there.
 
 ## World Simulation Requirements
 

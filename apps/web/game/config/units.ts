@@ -17,15 +17,18 @@ export const MAX_NEED = 100;
 /** Ticks in which a unit loses one point of satiety. */
 export const TICKS_PER_SATIETY = 30;
 
-/** Who lives in each civilisation's houses, and what bringing them costs. */
-export const RESIDENTS: Readonly<
-  Record<Civilisation, { type: Unit["type"]; supply: ResourceType }>
-> = {
+interface Residents {
+  readonly type: Unit["type"];
+  readonly supply: ResourceType;
+}
+
+/** Who moves into a civilisation's houses, and what bringing them costs. */
+export const RESIDENTS: Readonly<Partial<Record<Civilisation, Residents>>> = {
   humans: { type: "settler", supply: "food" },
   robots: { type: "robot", supply: "energy" },
 };
 
-/** Settlers eat from the bag when their satiety is below this. */
+/** Settlers eat from their stockpile when their satiety is below this. */
 export const EATS_BELOW = 50;
 
 /** Satiety from one piece of food. */
@@ -35,18 +38,19 @@ export const MEAL_SATIETY = 20;
 export const CHARGE_PER_TICK = 1;
 
 /** The player gives orders to these units only. */
-export const PLAYER_CIVILISATION: Civilisation = "humans";
+export const PLAYER_CIVILISATION = "humans" satisfies Civilisation;
 
 /** A new unit, standing still and needing nothing. */
 export function createUnit(
+  civilisation: Civilisation,
   type: Unit["type"],
   number: number,
   tile: TilePosition,
 ): Unit {
   return {
-    id: `${type}-${number}`,
+    id: `${civilisation}-${type}-${number}`,
     type,
-    civilisation: type === "robot" ? "robots" : "humans",
+    civilisation,
     tile,
     path: [],
     stepTicks: 0,
@@ -55,8 +59,12 @@ export function createUnit(
 }
 
 export const STARTING_UNITS: readonly Unit[] = [
-  createUnit("settler", 1, { column: 8, row: 11 }),
-  createUnit("robot", 1, { column: 28, row: 5 }),
-  createUnit("robot", 2, { column: 25, row: 9 }),
-  createUnit("robot", 3, { column: 31, row: 12 }),
+  createUnit("humans", "settler", 1, { column: 8, row: 28 }),
+  createUnit("robots", "robot", 1, { column: 28, row: 22 }),
+  createUnit("robots", "robot", 2, { column: 25, row: 26 }),
+  createUnit("robots", "robot", 3, { column: 31, row: 29 }),
+  createUnit("hybrids", "settler", 1, { column: 20, row: 5 }),
+  createUnit("hybrids", "settler", 2, { column: 22, row: 9 }),
+  createUnit("hybrids", "robot", 1, { column: 24, row: 5 }),
+  createUnit("hybrids", "robot", 2, { column: 18, row: 9 }),
 ];

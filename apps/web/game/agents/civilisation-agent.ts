@@ -14,22 +14,28 @@ import {
   RESOURCE_TYPES,
   type ResourceType,
 } from "../config/resources";
+import { PLAYER_CIVILISATION } from "../config/units";
 import type { Tile } from "../config/starter-map";
 import type { System } from "../core/engine";
 import type { Random } from "../core/random";
 import type { TilePosition } from "../types/position";
-import type { Unit } from "../types/unit";
+import type { Civilisation, Unit } from "../types/unit";
 import { isBerth, isDock } from "../world/navigation/find-path";
 import { countBuildings } from "../world/state/count-buildings";
 import type { WorldState } from "../world/state/world-state";
 
-/** Average ticks a robot rests before it does something new. */
+/** Average ticks a unit rests before it does something new. */
 const REST_TICKS = 40;
 /** Robots go to a charger when their charge is below this. */
 const CHARGES_BELOW = 40;
-/** What robots keep in stock when they have nothing to build. */
-const RESERVE = { energy: 10 };
-/** Farthest tile a robot strolls to or builds on, along each axis. */
+/** What each civilisation keeps in stock when it has nothing to build. */
+const RESERVES: Readonly<
+  Partial<Record<Civilisation, Partial<Record<ResourceType, number>>>>
+> = {
+  robots: { energy: 10 },
+  hybrids: { food: 10 },
+};
+/** Farthest tile a unit strolls to or builds on, along each axis. */
 const STROLL_DISTANCE = 4;
 
 function findTiles(
@@ -59,39 +65,39 @@ function pickNearby({ tile }: Unit, random: Random): TilePosition {
   return { column: tile.column + offset(), row: tile.row + offset() };
 }
 
-function charge(world: WorldState, robot: Unit): boolean {
-  return findTiles(world, ({ hasCharger }) => hasCharger === true).some(
-    (charger) => chargeUnit(world, robot.id, charger).ok,
+function charge(world: WorldState, actor: Unit): boolean {
+  return findTiles(world, ({ structure }) => structure === "charger").some(
+    (charger) => chargeUnit(world, actor.id, charger).ok,
   );
 }
 
 /** Goes on with a site that nobody is working on any more. */
-function resumeBuilding(world: WorldState, robot: Unit): boolean {
+function resumeBuilding(world: WorldState, actor: Unit): boolean {
   const { units } = world.getSnapshot();
-  if (units.some((unit) => unit !== robot && isBuilder(unit, robot))) {
+  if (units.some((unit) => unit !== actor && isBuilder(unit, actor))) {
     return false;
   }
   const [site] = findTiles(
     world,
     ({ building }) =>
-      building?.owner === robot.civilisation && !isFinished(building),
+      building?.owner === actor.civilisation && !isFinished(building),
   );
-  return site !== undefined && continueBuilding(world, robot.id, site).ok;
+  return site !== undefined && continueBuilding(world, actor.id, site).ok;
 }
 
-function isBuilder({ civilisation, task }: Unit, robot: Unit): boolean {
-  return civilisation === robot.civilisation && task?.kind === "build";
+function isBuilder({ civilisation, task }: Unit, actor: Unit): boolean {
+  return civilisation === actor.civilisation && task?.kind === "build";
 }
 
 /** Starts a building, or gathers what is missing for it. */
 function build(
   world: WorldState,
-  robot: Unit,
+  actor: Unit,
   type: BuildingType,
   random: Random,
 ): boolean {
-  const cost = BUILDINGS[type].cost[robot.civilisation];
-  if (gatherMissing(world, robot, cost, random)) return true;
+  const cost = BUILDINGS[type].cost[actor.civilisation] ?? {};
+  if (gatherMissing(world, actor, cost, random)) return true;
   const site =
     type === "boat"
       ? pick(
@@ -100,18 +106,18 @@ function build(
           ),
           random,
         )
-      : pickNearby(robot, random);
-  return site !== undefined && placeBuilding(world, robot.id, type, site).ok;
+      : pickNearby(actor, random);
+  return site !== undefined && placeBuilding(world, actor.id, type, site).ok;
 }
 
-/** Sends a robot to gather the first resource there is too little of. */
+/** Sends a unit to gather the first resource there is too little of. */
 function gatherMissing(
   world: WorldState,
-  robot: Unit,
+  actor: Unit,
   target: Readonly<Partial<Record<ResourceType, number>>>,
   random: Random,
 ): boolean {
-  const stock = world.getSnapshot().stockpiles[robot.civilisation];
+  const stock = world.getSnapshot().stockpiles[actor.civilisation];
   const missing = RESOURCE_TYPES.find(
     (resource) => stock[resource] < (target[resource] ?? 0),
   );
@@ -125,45 +131,47 @@ function gatherMissing(
     ),
     random,
   );
-  return source !== undefined && gatherResource(world, robot.id, source).ok;
+  return source !== undefined && gatherResource(world, actor.id, source).ok;
 }
 
-function stroll(world: WorldState, robot: Unit, random: Random): void {
-  const target = pickNearby(robot, random);
+function stroll(world: WorldState, actor: Unit, random: Random): void {
+  const target = pickNearby(actor, random);
   const ground = world.getSnapshot().map.tiles[target.row]?.[target.column];
-  // Robots don't sail yet, and leave the port free for boats.
+  // These units don't sail yet, and leave the port free for boats.
   if (!ground || ground.terrain === "water" || isDock(ground)) return;
-  moveUnit(world, robot.id, target);
+  moveUnit(world, actor.id, target);
 }
 
-function decide(world: WorldState, robot: Unit, random: Random): void {
-  if (resumeBuilding(world, robot)) return;
+function decide(world: WorldState, actor: Unit, random: Random): void {
+  if (resumeBuilding(world, actor)) return;
   const wanted = BUILDING_TYPES.find(
     (type) =>
-      countBuildings(world.getSnapshot(), type, robot.civilisation) <
-      BUILDINGS[type].limit,
+      BUILDINGS[type].cost[actor.civilisation] !== undefined &&
+      countBuildings(world.getSnapshot(), type, actor.civilisation) <
+        BUILDINGS[type].limit,
   );
   const isBusy = wanted
-    ? build(world, robot, wanted, random)
-    : gatherMissing(world, robot, RESERVE, random);
-  if (!isBusy) stroll(world, robot, random);
+    ? build(world, actor, wanted, random)
+    : gatherMissing(world, actor, RESERVES[actor.civilisation] ?? {}, random);
+  if (!isBusy) stroll(world, actor, random);
 }
 
 /**
- * Decides what idle robots do next. Robots only act through the same checked
- * actions as the player.
+ * Decides what idle units of every civilisation but the player's do next. They
+ * only act through the same checked actions as the player.
  */
-export function createRobotAgent(world: WorldState): System {
+export function createCivilisationAgent(world: WorldState): System {
   return {
-    name: "robot-agent",
+    name: "civilisation-agent",
     update({ random }) {
-      for (const { id, type } of world.getSnapshot().units) {
-        const robot = world.getUnit(id);
-        if (!robot || type !== "robot") continue;
-        if (robot.path.length > 0 || robot.task) continue;
+      for (const { id, type, civilisation } of world.getSnapshot().units) {
+        const actor = world.getUnit(id);
+        if (!actor || civilisation === PLAYER_CIVILISATION) continue;
+        if (actor.path.length > 0 || actor.task) continue;
         if (random.integer(1, REST_TICKS) > 1) continue;
-        if (robot.satiety < CHARGES_BELOW && charge(world, robot)) continue;
-        decide(world, robot, random);
+        const needsCharge = type === "robot" && actor.satiety < CHARGES_BELOW;
+        if (needsCharge && charge(world, actor)) continue;
+        decide(world, actor, random);
       }
     },
   };

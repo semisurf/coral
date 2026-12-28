@@ -10,7 +10,7 @@ export type UnitTask =
     }
   | { readonly kind: "build" | "charge"; readonly tile: TilePosition };
 
-export type Civilisation = "humans" | "robots";
+export type Civilisation = "humans" | "robots" | "hybrids";
 
 export interface Unit {
   readonly id: string;

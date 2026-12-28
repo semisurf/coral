@@ -71,6 +71,7 @@ Coral has three worlds: Nature, Future and Space. See [World design](world-desig
 - **Humans:** Biological societies focused on survival, creativity, cultural development, cooperation and technological advancement.
 - **Aliens:** Extraterrestrial societies with unique biological characteristics, abilities, cultures, technologies and evolutionary paths.
 - **Robots:** Machine-based societies focused on artificial intelligence, automation, self-replication, industrial development and technological evolution.
+- **Hybrids:** Humans and robots living as one society, with shared supplies. The city island is the first.
 
 A civilisation's type is separate from who controls it. A human player or an autonomous agent can lead any type.
 

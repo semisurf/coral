@@ -4,9 +4,12 @@ import type { ResourceType } from "./resources";
 export const BUILDING_TYPES = ["house", "boat"] as const;
 export type BuildingType = (typeof BUILDING_TYPES)[number];
 
+type Cost = Readonly<Partial<Record<ResourceType, number>>>;
+
 interface BuildingConfig {
+  /** Civilisations without a cost cannot build it. */
   readonly cost: Readonly<
-    Record<Civilisation, Readonly<Partial<Record<ResourceType, number>>>>
+    Record<"humans" | "robots", Cost> & Partial<Record<Civilisation, Cost>>
   >;
   /** Ticks of work one unit needs to finish it. */
   readonly ticks: number;

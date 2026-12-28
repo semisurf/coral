@@ -2,9 +2,9 @@ import type * as Phaser from "phaser";
 import {
   ASSET_SCALE,
   buildingKey,
-  CHARGER_KEY,
   objectKey,
   regrowthKey,
+  structureKey,
 } from "../config/assets";
 import { isFinished } from "../config/buildings";
 import type { TerrainMap, Tile } from "../config/starter-map";
@@ -32,7 +32,7 @@ function getAppearance({
   object,
   building,
   regrowth,
-  hasCharger,
+  structure,
 }: Tile): Appearance | undefined {
   if (building) {
     return {
@@ -42,8 +42,13 @@ function getAppearance({
       depth: building.type === "boat" ? 0.3 : 0.5,
     };
   }
-  if (hasCharger) {
-    return { texture: CHARGER_KEY, footOffset: FOOT_OFFSET, depth: 0.5 };
+  if (structure) {
+    const isBuilding = structure !== "charger" && structure !== "fountain";
+    return {
+      texture: structureKey(structure),
+      footOffset: isBuilding ? BUILDING_FOOT_OFFSET : FOOT_OFFSET,
+      depth: 0.5,
+    };
   }
   if (object) {
     return {
@@ -63,7 +68,7 @@ function getAppearance({
   return undefined;
 }
 
-/** Draws everything that stands on a tile: objects, buildings and chargers. */
+/** Draws everything that stands on a tile: objects, buildings and structures. */
 export class ObjectRenderer {
   private readonly rendered = new Map<string, RenderedObject>();
   private map?: TerrainMap;

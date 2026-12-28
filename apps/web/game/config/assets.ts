@@ -1,6 +1,6 @@
 import type { Civilisation, Unit } from "../types/unit";
 import { BUILDING_TYPES, type BuildingType } from "./buildings";
-import type { ObjectType, TerrainType } from "./starter-map";
+import type { ObjectType, StructureType, TerrainType } from "./starter-map";
 
 const terrainTypes: readonly TerrainType[] = [
   "water",
@@ -12,6 +12,8 @@ const terrainTypes: readonly TerrainType[] = [
   "circuit",
   "dock",
   "dock-metal",
+  "pavement",
+  "road",
 ];
 export type MarkerType = "tile-hover" | "tile-selected" | "move-target";
 
@@ -20,8 +22,14 @@ const markerTypes: readonly MarkerType[] = [
   "tile-selected",
   "move-target",
 ];
-const civilisations: readonly Civilisation[] = ["humans", "robots"];
-const unitTypes: readonly Unit["type"][] = ["settler", "robot"];
+const builders: readonly Civilisation[] = ["humans", "robots"];
+const structureArtwork: Readonly<Record<StructureType, string>> = {
+  charger: "future/charger",
+  tower: "city/tower",
+  apartment: "city/apartment",
+  greenhouse: "city/greenhouse",
+  fountain: "city/fountain",
+};
 
 interface ObjectArtwork {
   readonly full: string;
@@ -48,8 +56,13 @@ export const terrainKey = (terrain: TerrainType) => `terrain/${terrain}`;
 export const objectKey = (object: ObjectType) => objectArtwork[object].full;
 export const regrowthKey = (object: ObjectType) => objectArtwork[object].spent;
 export const markerKey = (marker: MarkerType) => `markers/${marker}`;
-export const unitKey = (unit: Unit["type"]) => `units/${unit}`;
-export const CHARGER_KEY = "future/charger";
+export const structureKey = (structure: StructureType) =>
+  structureArtwork[structure];
+export const unitKey = ({
+  type,
+  civilisation,
+}: Pick<Unit, "type" | "civilisation">) =>
+  `units/${civilisation === "hybrids" ? "hybrid-" : ""}${type}`;
 export const buildingKey = (
   building: BuildingType,
   owner: Civilisation,
@@ -64,10 +77,13 @@ export const ASSET_KEYS: readonly string[] = [
     Object.values(objectArtwork).flatMap(({ full, spent }) => [full, spent]),
   ),
   ...markerTypes.map(markerKey),
-  ...unitTypes.map(unitKey),
-  CHARGER_KEY,
+  unitKey({ type: "settler", civilisation: "humans" }),
+  unitKey({ type: "robot", civilisation: "robots" }),
+  unitKey({ type: "settler", civilisation: "hybrids" }),
+  unitKey({ type: "robot", civilisation: "hybrids" }),
+  ...Object.values(structureArtwork),
   ...BUILDING_TYPES.flatMap((type) =>
-    civilisations.flatMap((owner) => [
+    builders.flatMap((owner) => [
       buildingKey(type, owner, true),
       buildingKey(type, owner, false),
     ]),

@@ -1,5 +1,6 @@
 import { DetailsPanel } from "@/components/common/details-panel";
 import { NeedMeter } from "@/components/common/need-meter";
+import { PLAYER_CIVILISATION } from "@/game/config/units";
 import type { Unit, UnitTask } from "@/game/types/unit";
 
 const typeLabels: Record<Unit["type"], string> = {
@@ -9,6 +10,7 @@ const typeLabels: Record<Unit["type"], string> = {
 const civilisationLabels: Record<Unit["civilisation"], string> = {
   humans: "Humans",
   robots: "Robots",
+  hybrids: "Hybrid city",
 };
 
 const taskLabels: Record<UnitTask["kind"], string> = {
@@ -40,9 +42,10 @@ interface UnitInfoProps {
 /** Details of the selected unit. */
 export function UnitInfo({ unit, number, isAfloat, onClose }: UnitInfoProps) {
   const isRobot = unit.type === "robot";
+  const isCitizen = !isRobot && unit.civilisation === "hybrids";
   return (
     <DetailsPanel
-      title={`${typeLabels[unit.type]} ${number}`}
+      title={`${isCitizen ? "Citizen" : typeLabels[unit.type]} ${number}`}
       details={[
         ["Civilisation", civilisationLabels[unit.civilisation]],
         ["Status", getStatus(unit, isAfloat)],
@@ -57,8 +60,8 @@ export function UnitInfo({ unit, number, isAfloat, onClose }: UnitInfoProps) {
         ],
       ]}
       hint={
-        isRobot
-          ? "Robots look after themselves and don't take orders."
+        unit.civilisation !== PLAYER_CIVILISATION
+          ? "They look after themselves and don't take orders."
           : "Click a tile to go there, or something on it to gather."
       }
       onClose={onClose}

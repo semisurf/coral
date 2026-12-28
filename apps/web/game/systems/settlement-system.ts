@@ -14,7 +14,9 @@ function settle(state: WorldSnapshot, house: TilePosition): WorldSnapshot {
   if (building?.type !== "house") return state;
   if (building.hasResident || !isFinished(building)) return state;
   const { owner } = building;
-  const { type, supply } = RESIDENTS[owner];
+  const residents = RESIDENTS[owner];
+  if (!residents) return state;
+  const { type, supply } = residents;
   const stockpile = stockpiles[owner];
   if (stockpile[supply] < RESIDENT_COST) return state;
 
@@ -28,8 +30,10 @@ function settle(state: WorldSnapshot, house: TilePosition): WorldSnapshot {
   if (!tile) return state;
 
   // Units are never removed, so the count gives an unused number.
-  const count = units.filter((unit) => unit.type === type).length;
-  const resident = createUnit(type, count + 1, tile);
+  const count = units.filter(
+    (unit) => unit.civilisation === owner && unit.type === type,
+  ).length;
+  const resident = createUnit(owner, type, count + 1, tile);
   return {
     map: replaceTile(map, house, {
       building: { ...building, hasResident: true },

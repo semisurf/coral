@@ -15,7 +15,7 @@ export function chargeUnit(
 
   const tile = state.map.tiles[target.row]?.[target.column];
   if (!tile) return { ok: false, error: "off-map" };
-  if (!tile.hasCharger || unit.type !== "robot") {
+  if (tile.structure !== "charger" || unit.type !== "robot") {
     return { ok: false, error: "cannot-charge" };
   }
 

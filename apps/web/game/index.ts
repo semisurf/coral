@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import { createRobotAgent } from "./agents/robot-agent";
+import { createCivilisationAgent } from "./agents/civilisation-agent";
 import { createPhaserConfig } from "./config/phaser";
 import { SIMULATION_CONFIG } from "./config/simulation";
 import { STARTER_MAP } from "./config/starter-map";
@@ -33,7 +33,7 @@ export function createGame(parent: HTMLElement): GameHandle {
   const engine = new Engine({
     ...SIMULATION_CONFIG,
     systems: [
-      createRobotAgent(world),
+      createCivilisationAgent(world),
       createMovementSystem(world),
       createGatheringSystem(world),
       createBuildingSystem(world),

@@ -1,4 +1,4 @@
-import type { MapSize } from "../types/position";
+import type { MapSize, TilePosition } from "../types/position";
 import type { Building } from "./buildings";
 import { OBJECT_RESOURCES } from "./resources";
 
@@ -11,7 +11,9 @@ export type TerrainType =
   | "metal"
   | "circuit"
   | "dock"
-  | "dock-metal";
+  | "dock-metal"
+  | "pavement"
+  | "road";
 export type ObjectType =
   | "tree-pine"
   | "tree-round"
@@ -22,6 +24,10 @@ export type ObjectType =
   | "wreck"
   | "crystal"
   | "power-core";
+
+/** Something fixed that fills its tile and gives nothing to gather. */
+export type StructureType =
+  "charger" | "tower" | "apartment" | "greenhouse" | "fountain";
 
 export interface MapObject {
   readonly type: ObjectType;
@@ -42,8 +48,7 @@ export interface Tile {
   readonly object?: MapObject;
   readonly regrowth?: Regrowth;
   readonly building?: Building;
-  /** Whether robots can charge beside it. A charger fills the tile. */
-  readonly hasCharger?: boolean;
+  readonly structure?: StructureType;
 }
 
 export interface TerrainMap extends MapSize {
@@ -61,9 +66,11 @@ const terrainSymbols: Readonly<Record<string, Tile>> = {
   m: { terrain: "metal", height: 1 },
   M: { terrain: "metal", height: 2 },
   c: { terrain: "circuit", height: 3 },
-  C: { terrain: "circuit", height: 3, hasCharger: true },
   d: { terrain: "dock", height: 1 },
   D: { terrain: "dock-metal", height: 1 },
+  p: { terrain: "pavement", height: 1 },
+  P: { terrain: "pavement", height: 2 },
+  "=": { terrain: "road", height: 2 },
 };
 
 const objectSymbols: Readonly<Record<string, ObjectType | undefined>> = {
@@ -77,6 +84,14 @@ const objectSymbols: Readonly<Record<string, ObjectType | undefined>> = {
   w: "wreck",
   c: "crystal",
   e: "power-core",
+};
+
+const structureSymbols: Readonly<Record<string, StructureType | undefined>> = {
+  C: "charger",
+  T: "tower",
+  A: "apartment",
+  G: "greenhouse",
+  F: "fountain",
 };
 
 /** Builds a map from two text grids of the same size. */
@@ -100,6 +115,8 @@ export function parseTerrainMap(
       const tile = terrainSymbols[symbol];
       const objectSymbol = objectRow[column];
       if (!tile) throw new Error(`Unknown terrain symbol "${symbol}"`);
+      const structure = structureSymbols[objectSymbol];
+      if (structure) return { ...tile, structure };
       if (!(objectSymbol in objectSymbols)) {
         throw new Error(`Unknown object symbol "${objectSymbol}"`);
       }
@@ -115,7 +132,13 @@ export function parseTerrainMap(
   return { columns, rows, tiles };
 }
 
-const natureIsland = {
+/** Two text grids of the same size, with sea around the land. */
+interface Island {
+  readonly terrain: readonly string[];
+  readonly objects: readonly string[];
+}
+
+const natureIsland: Island = {
   terrain: [
     "~~~~~~~~~~~~~~~~~~~~",
     "~~~~~~~....~~~~~~~~~",
@@ -162,7 +185,7 @@ const natureIsland = {
   ],
 };
 
-const futureIsland = {
+const futureIsland: Island = {
   terrain: [
     "~~~~~~~~~~~~~~~~~~",
     "~~~~~~~~~~~~~~~~~~",
@@ -172,7 +195,7 @@ const futureIsland = {
     "~~~mMMMMMMMMMm~~~~",
     "~~~mMMcccccMMmm~~~",
     "~~mMMMcccccMMMm~~~",
-    "~~mMMMccCccMMMm~~~",
+    "~~mMMMcccccMMMm~~~",
     "~~mMMMcccccMMMm~~~",
     "~~mMMMcccccMMMm~~~",
     "~~~mMMMMMMMMMm~~~~",
@@ -194,7 +217,7 @@ const futureIsland = {
     "-----a-----c------",
     "-------e---a------",
     "----c-------------",
-    "------a-----w-----",
+    "------a-C---w-----",
     "----------e---c---",
     "----a--c----------",
     "-----------a------",
@@ -209,13 +232,69 @@ const futureIsland = {
   ],
 };
 
-/** Joins two maps with the same number of rows, the second one to the east. */
-function joinRows(west: readonly string[], east: readonly string[]): string[] {
-  return west.map((row, index) => row + east[index]);
+const cityIsland: Island = {
+  terrain: [
+    "~~~~~~~~~~~~~~~~~~",
+    "~~~~pppppppp~~~~~~",
+    "~~~pPPPPPPPPp~~~~~",
+    "~~pPPP=PPP=PPPp~~~",
+    "~~pPPP=PPP=PPPp~~~",
+    "~~p===========p~~~",
+    "~~pPPP=ggg=PPPp~~~",
+    "~~pPPP=ggg=PPPp~~~",
+    "~~pPPP=ggg=PPPp~~~",
+    "~~p===========pdD~",
+    "~~pggg=PPP=PPPp~~~",
+    "~~pggg=PPP=PPPp~~~",
+    "~~~pPPPPPPPPPp~~~~",
+    "~~~~~ppppppp~~~~~~",
+    "~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~",
+  ],
+  objects: [
+    "------------------",
+    "------------------",
+    "------------------",
+    "---T-A-T-G-T-A----",
+    "---A---A-T---G----",
+    "------------------",
+    "---G-T-o-b---A----",
+    "----A---Fb--C-----",
+    "-------bo--T------",
+    "------------------",
+    "---b-o---G---T----",
+    "---bb--A---c------",
+    "------a-----------",
+    "------------------",
+    "------------------",
+    "------------------",
+    "------------------",
+  ],
+};
+
+const MAP_COLUMNS = 38;
+const MAP_ROWS = 37;
+
+/** Every island, with the map tile of its top left corner. */
+const islands: readonly (TilePosition & { island: Island })[] = [
+  { island: cityIsland, column: 14, row: 0 },
+  { island: natureIsland, column: 0, row: 17 },
+  { island: futureIsland, column: 20, row: 17 },
+];
+
+/** Puts one of the grids of every island into a grid as large as the map. */
+function mergeGrids(grid: keyof Island, empty: string): string[] {
+  return Array.from({ length: MAP_ROWS }, (_, row) =>
+    islands.reduce((line, { island, column, row: top }) => {
+      const part = island[grid][row - top] ?? "";
+      return line.slice(0, column) + part + line.slice(column + part.length);
+    }, empty.repeat(MAP_COLUMNS)),
+  );
 }
 
-/** Fixed map with a Nature and a Future island, until worlds are generated. */
+/** Fixed map with three islands, until worlds are generated. */
 export const STARTER_MAP = parseTerrainMap(
-  joinRows(natureIsland.terrain, futureIsland.terrain),
-  joinRows(natureIsland.objects, futureIsland.objects),
+  mergeGrids("terrain", "~"),
+  mergeGrids("objects", "-"),
 );

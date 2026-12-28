@@ -13,7 +13,8 @@ export type ActionError =
   | "needs-port"
   | "blocks-port"
   | "not-yours"
-  | "cannot-charge";
+  | "cannot-charge"
+  | "cannot-build";
 
 /** A refused action changes nothing in the world. */
 export type ActionResult =
