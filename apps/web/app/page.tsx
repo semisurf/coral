@@ -207,7 +207,7 @@ const islandExtras: Readonly<
   Record<string, keyof typeof artworkSizes | undefined>
 > = {
   "4,5": "buildings/house",
-  "5,6": "units/settler",
+  "6,6": "units/settler",
   "5,8": "buildings/boat",
 };
 
@@ -224,7 +224,7 @@ function Island() {
     <svg
       viewBox="-288 -24 576 316"
       role="img"
-      aria-label="A small island with a forest, a house, a settler on the shore and a boat"
+      aria-label="A small island with a forest, a house, a settler and a boat"
       className="w-full"
     >
       {islandTiles.map(({ column, row, terrain, height, object }) => {
