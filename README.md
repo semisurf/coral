@@ -21,7 +21,7 @@ Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, Zustand, Zod, Phaser, bitEC
 
 ## Getting Started
 
-Requirements: Node.js 22.12 or later (except 23 and 25) and pnpm 10.
+Requirements: Node.js 20.9 or later and pnpm 10.
 
 ```bash
 pnpm install
@@ -35,7 +35,6 @@ pnpm dev
 | `pnpm build`     | Build all apps               |
 | `pnpm lint`      | Run ESLint                   |
 | `pnpm typecheck` | Run the TypeScript checks    |
-| `pnpm test`      | Run the unit tests           |
 
 ## Project Structure
 

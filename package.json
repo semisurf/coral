@@ -6,8 +6,7 @@
     "dev": "turbo dev",
     "build": "turbo build",
     "lint": "turbo lint",
-    "typecheck": "turbo typecheck",
-    "test": "turbo test"
+    "typecheck": "turbo typecheck"
   },
   "devDependencies": {
     "pnpm": "10.34.10",

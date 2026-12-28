@@ -15,4 +15,3 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Turborepo and pnpm workspace configuration.
 - Isometric starter map on the World page, with pan, zoom, pause and speed controls.
 - Fixed-timestep simulation engine with seeded random numbers.
-- Vitest unit tests, run with `pnpm test`.

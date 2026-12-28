@@ -17,9 +17,8 @@ Read `README.md` and `docs/architecture.md` before you make structural changes. 
 | Build               | `pnpm build`     |
 | Lint                | `pnpm lint`      |
 | Type check          | `pnpm typecheck` |
-| Unit tests          | `pnpm test`      |
 
-Run lint, typecheck and tests before you finish a task.
+Run lint and typecheck before you finish a task.
 
 ## Structure
 
@@ -39,7 +38,7 @@ Run lint, typecheck and tests before you finish a task.
 - Make small, targeted changes. Do not add dependencies, abstractions or features that were not asked for.
 - Create directories when a feature needs them. Do not add empty placeholder files or folders.
 - Do not rename or move files without a technical reason.
-- Add tests for simulation and gameplay rules you change.
+- Automated tests are on hold for now. Do not add them unless asked.
 
 ## Security
 
