@@ -1,7 +1,15 @@
-import { buildingLabels } from "@/components/common/build-menu";
+import {
+  buildingLabels,
+  HARVEST_SECONDS,
+} from "@/components/common/build-menu";
 import { DetailsPanel } from "@/components/common/details-panel";
 import { resourceLabels } from "@/components/common/resource-icon";
-import { BUILDINGS, isFinished, type Building } from "@/game/config/buildings";
+import {
+  BUILDINGS,
+  FOOD_PER_HARVEST,
+  isFinished,
+  type Building,
+} from "@/game/config/buildings";
 import { OBJECT_RESOURCES } from "@/game/config/resources";
 import type {
   ObjectType,
@@ -55,6 +63,29 @@ function describeBuilding(building: Building): string {
   return `${label}, ${Math.floor(done * 100)}% built`;
 }
 
+/** What a finished building does for its owner. */
+function getEffect({
+  type,
+  owner,
+  hasResident,
+}: Building): readonly [string, string] | undefined {
+  switch (type) {
+    case "house":
+      return [
+        owner === "robots" ? "Robot" : "Settler",
+        hasResident
+          ? "Moved in"
+          : `Waiting for ${RESIDENT_COST} ${RESIDENTS[owner]?.supply}`,
+      ];
+    case "farm":
+      return ["Grows", `${FOOD_PER_HARVEST} food every ${HARVEST_SECONDS} s`];
+    case "workshop":
+      return ["Effect", "Faster gathering"];
+    default:
+      return undefined;
+  }
+}
+
 function describeObject({ object, regrowth, structure }: Tile): string {
   if (structure) return structureLabels[structure];
   if (object) return objectLabels[object.type];
@@ -70,6 +101,8 @@ interface TileInfoProps {
 /** Details of the selected tile. */
 export function TileInfo({ tile, onClose }: TileInfoProps) {
   const { object, building } = tile;
+  const effect =
+    building && isFinished(building) ? getEffect(building) : undefined;
   return (
     <DetailsPanel
       title={terrainLabels[tile.terrain]}
@@ -78,16 +111,7 @@ export function TileInfo({ tile, onClose }: TileInfoProps) {
         building
           ? ["Building", describeBuilding(building)]
           : ["Object", describeObject(tile)],
-        ...(building?.type === "house" && isFinished(building)
-          ? [
-              [
-                building.owner === "robots" ? "Robot" : "Settler",
-                building.hasResident
-                  ? "Moved in"
-                  : `Waiting for ${RESIDENT_COST} ${RESIDENTS[building.owner]?.supply}`,
-              ] as const,
-            ]
-          : []),
+        ...(effect ? [effect] : []),
         ...(object
           ? [
               [

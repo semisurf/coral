@@ -29,9 +29,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Saved worlds, which continue after a reload: in the account of signed-in players on any device, or else in the browser. A world made before signing in moves to an account that has none yet.
 - "Start again", which replaces the world with a new one.
 - Hunger for settlers, who eat from the bag and are too weak to work without food.
-- A limit of one house and one boat for each civilisation.
+- A limit of three houses and one boat for each civilisation.
+- A farm that grows food, and a workshop that makes settlers gather faster.
 - New settlers, who move into finished houses in return for food.
-- Build menu with a house for land and a boat for sailing on water.
+- Build menu with a house, farm and workshop for land and a boat for sailing on water.
 - Gathering of wood, stone and food from trees, rocks and bushes.
 - A Human settler who walks to a chosen tile, around water, cliffs and objects.
 - Tile selection with a hover highlight.

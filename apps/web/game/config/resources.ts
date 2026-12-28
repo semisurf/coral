@@ -32,3 +32,6 @@ export const OBJECT_RESOURCES: Readonly<Record<ObjectType, ObjectResource>> = {
 
 /** Ticks a unit needs to gather one piece of a resource. */
 export const TICKS_PER_RESOURCE = 5;
+
+/** The same, for a civilisation with a workshop. */
+export const WORKSHOP_TICKS_PER_RESOURCE = 3;

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="60" viewBox="0 0 56 60">
+  <path d="M28 35 52 47 28 59 4 47Z" fill="#8a6442"/>
+  <path d="M28 36.92 48.16 47 28 57.08 7.84 47Z" fill="#a0a6aa"/>
+  <path d="M34.72 40.28 14.56 50.36" fill="none" stroke="#747a80" stroke-width="1" stroke-linecap="round"/>
+  <path d="M41.44 43.64 21.28 53.72" fill="none" stroke="#747a80" stroke-width="1" stroke-linecap="round"/>
+  <path d="M17.92 41.96 38.08 52.04" fill="none" stroke="#747a80" stroke-width="1" stroke-linecap="round"/>
+  <path d="M28 36.92 28 18.92" fill="none" stroke="#69492f" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M48.16 47 48.16 29" fill="none" stroke="#a87c4f" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M7.84 47 7.84 29" fill="none" stroke="#a87c4f" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M28 57.08 28 39.08" fill="none" stroke="#a87c4f" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M28 18.92 48.16 29 28 39.08 7.84 29 28 18.92" fill="none" stroke="#c49a68" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M17.92 13.96 38.08 24.04" fill="none" stroke="#c49a68" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M28 18.92 17.92 13.96 7.84 29" fill="none" stroke="#a87c4f" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M48.16 29 38.08 24.04 28 39.08" fill="none" stroke="#a87c4f" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M23.2 47 29.2 50 29.2 45 23.2 42Z" fill="#c9d3d8"/>
+  <path d="M34 47.6 29.2 50 29.2 45 34 42.6Z" fill="#8d9aa1"/>
+  <path d="M28 39.6 34 42.6 29.2 45 23.2 42Z" fill="#e4edf1"/>
+</svg>

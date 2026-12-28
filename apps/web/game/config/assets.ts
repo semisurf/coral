@@ -1,5 +1,5 @@
 import type { Civilisation, Unit } from "../types/unit";
-import { BUILDING_TYPES, type BuildingType } from "./buildings";
+import { BUILDING_TYPES, BUILDINGS, type BuildingType } from "./buildings";
 import type { ObjectType, StructureType, TerrainType } from "./starter-map";
 
 const terrainTypes: readonly TerrainType[] = [
@@ -84,9 +84,11 @@ export const ASSET_KEYS: readonly string[] = [
   unitKey({ type: "robot", civilisation: "hybrids" }),
   ...Object.values(structureArtwork),
   ...BUILDING_TYPES.flatMap((type) =>
-    builders.flatMap((owner) => [
-      buildingKey(type, owner, true),
-      buildingKey(type, owner, false),
-    ]),
+    builders
+      .filter((owner) => BUILDINGS[type].cost[owner])
+      .flatMap((owner) => [
+        buildingKey(type, owner, true),
+        buildingKey(type, owner, false),
+      ]),
   ),
 ];

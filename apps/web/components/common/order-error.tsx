@@ -3,7 +3,7 @@ import type { ActionError } from "@/game/actions/action-result";
 
 const errorMessages: Record<ActionError, string> = {
   "needs-boat": "The settler needs a boat to go there.",
-  "needs-land": "A house needs land.",
+  "needs-land": "This needs land.",
   "needs-port": "A boat can only be built in the water beside a port.",
   "blocks-port": "That would block the port.",
   "not-yours": "That belongs to someone else.",
@@ -11,7 +11,7 @@ const errorMessages: Record<ActionError, string> = {
   "cannot-trade": "You can't trade that here.",
   "not-at-market": "Send a settler to the city's market to trade.",
   "cannot-charge": "Only robots can charge here.",
-  "limit-reached": "You can only have one of these.",
+  "limit-reached": "You can't have any more of these.",
   "too-weak": "This settler is too hungry to work. Gather some food first.",
   "cannot-afford": "There aren't enough resources.",
   "nothing-to-build": "There is nothing to build there.",

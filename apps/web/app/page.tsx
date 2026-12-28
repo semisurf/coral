@@ -35,7 +35,7 @@ const steps = [
   },
   {
     title: "Build a house",
-    text: "Place a house on empty land and your settler builds it. With enough food, a new settler moves in.",
+    text: "Place a house on empty land and your settler builds it. With enough food, a new settler moves in. A farm and a workshop help you grow.",
     image: "/assets/buildings/house.svg",
   },
   {
@@ -54,7 +54,7 @@ const questions = [
   {
     question: "What can I do in the game today?",
     answer:
-      "You start with one settler on a green island. You can gather wood, stone and food, build a house that brings a second settler, and sail a boat to two more islands: one where robots live, and a city that humans and robots share, with a market to trade in. Settlers get hungry, so keep some food in the bag.",
+      "You start with one settler on a green island. You can gather wood, stone and food, build up to three houses that each bring a settler, add a farm and a workshop, and sail a boat to two more islands: one where robots live, and a city that humans and robots share, with a market to trade in. Settlers get hungry, so keep some food in the bag.",
   },
   {
     question: "Where are the AI agents?",

@@ -8,22 +8,32 @@ import { Button } from "@/components/ui/button";
 import {
   BUILDING_TYPES,
   BUILDINGS,
+  FOOD_PER_HARVEST,
+  HARVEST_TICKS,
   type BuildingType,
 } from "@/game/config/buildings";
 import { RESOURCE_TYPES } from "@/game/config/resources";
+import { SIMULATION_CONFIG } from "@/game/config/simulation";
 import { PLAYER_CIVILISATION, RESIDENT_COST } from "@/game/config/units";
 import { countBuildings } from "@/game/world/state/count-buildings";
 import type { WorldSnapshot } from "@/game/world/state/world-state";
 import { cn } from "@/lib/utils";
 
+export const HARVEST_SECONDS =
+  (HARVEST_TICKS * SIMULATION_CONFIG.stepMs) / 1000;
+
 export const buildingLabels: Record<BuildingType, string> = {
   house: "House",
+  farm: "Farm",
+  workshop: "Workshop",
   boat: "Boat",
 };
 
 const descriptions: Record<BuildingType, string> = {
   house: `Brings a settler for ${RESIDENT_COST} food`,
-  boat: "Built at a port, sails to the other",
+  farm: `Grows ${FOOD_PER_HARVEST} food every ${HARVEST_SECONDS} seconds`,
+  workshop: "Makes your settlers gather faster",
+  boat: "Built at a port, sails to other islands",
 };
 
 interface BuildMenuProps {
@@ -40,8 +50,8 @@ export function BuildMenu({ state, onChoose, onClose }: BuildMenuProps) {
         {BUILDING_TYPES.map((building) => {
           const { cost, limit } = BUILDINGS[building];
           const price = cost[PLAYER_CIVILISATION];
-          const isAtLimit =
-            countBuildings(state, building, PLAYER_CIVILISATION) >= limit;
+          const count = countBuildings(state, building, PLAYER_CIVILISATION);
+          const isAtLimit = count >= limit;
           const costs = RESOURCE_TYPES.flatMap((resource) => {
             const needed = price[resource];
             return needed
@@ -73,10 +83,15 @@ export function BuildMenu({ state, onChoose, onClose }: BuildMenuProps) {
                   unoptimized
                 />
                 <span className="flex flex-col items-start gap-1">
-                  {buildingLabels[building]}
+                  <span>
+                    {buildingLabels[building]}{" "}
+                    <span className="font-normal text-muted-foreground tabular-nums">
+                      {count} of {limit}
+                    </span>
+                  </span>
                   <span className="text-xs font-normal text-muted-foreground">
                     {isAtLimit
-                      ? "Already built (limit reached)"
+                      ? "You can't have any more"
                       : descriptions[building]}
                   </span>
                   <span className="flex gap-3 text-xs">

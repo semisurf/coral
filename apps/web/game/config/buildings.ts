@@ -1,7 +1,7 @@
 import type { Civilisation } from "../types/unit";
 import type { ResourceType } from "./resources";
 
-export const BUILDING_TYPES = ["house", "boat"] as const;
+export const BUILDING_TYPES = ["house", "farm", "workshop", "boat"] as const;
 export type BuildingType = (typeof BUILDING_TYPES)[number];
 
 type Cost = Readonly<Partial<Record<ResourceType, number>>>;
@@ -9,7 +9,7 @@ type Cost = Readonly<Partial<Record<ResourceType, number>>>;
 interface BuildingConfig {
   /** Civilisations without a cost cannot build it. */
   readonly cost: Readonly<
-    Record<"humans" | "robots", Cost> & Partial<Record<Civilisation, Cost>>
+    Record<"humans", Cost> & Partial<Record<Civilisation, Cost>>
   >;
   /** Ticks of work one unit needs to finish it. */
   readonly ticks: number;
@@ -27,6 +27,18 @@ export const BUILDINGS: Readonly<Record<BuildingType, BuildingConfig>> = {
     },
     ticks: 60,
     site: "land",
+    limit: 3,
+  },
+  farm: {
+    cost: { humans: { wood: 12, stone: 6 } },
+    ticks: 60,
+    site: "land",
+    limit: 1,
+  },
+  workshop: {
+    cost: { humans: { wood: 10, metal: 6, energy: 4 } },
+    ticks: 80,
+    site: "land",
     limit: 1,
   },
   boat: {
@@ -36,6 +48,10 @@ export const BUILDINGS: Readonly<Record<BuildingType, BuildingConfig>> = {
     limit: 1,
   },
 };
+
+/** Ticks between two harvests of a farm. */
+export const HARVEST_TICKS = 200;
+export const FOOD_PER_HARVEST = 1;
 
 export interface Building {
   readonly type: BuildingType;

@@ -55,7 +55,7 @@ function planBuilding(
     if (!isBerth(state.map, target)) return "needs-port";
   } else {
     if (tile.terrain === "water") return "needs-land";
-    // A house there could cut the port off from the island.
+    // A building there could cut the port off from the island.
     if (isDock(tile) || isBesideDock(state.map, target)) return "blocks-port";
   }
   const isTaken =

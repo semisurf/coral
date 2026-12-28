@@ -12,6 +12,7 @@ import { PreloadScene } from "./scenes/preload";
 import { WorldScene } from "./scenes/world";
 import { createBuildingSystem } from "./systems/building-system";
 import { createChargingSystem } from "./systems/charging-system";
+import { createFarmingSystem } from "./systems/farming-system";
 import { createGatheringSystem } from "./systems/gathering-system";
 import { createHungerSystem } from "./systems/hunger-system";
 import { createMovementSystem } from "./systems/movement-system";
@@ -53,6 +54,7 @@ export function createGame(
       createCivilisationAgent(world),
       createMovementSystem(world),
       createGatheringSystem(world),
+      createFarmingSystem(world),
       createBuildingSystem(world),
       createSettlementSystem(world),
       createRegrowthSystem(world),

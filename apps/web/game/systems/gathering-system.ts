@@ -1,6 +1,11 @@
-import { OBJECT_RESOURCES, TICKS_PER_RESOURCE } from "../config/resources";
+import {
+  OBJECT_RESOURCES,
+  TICKS_PER_RESOURCE,
+  WORKSHOP_TICKS_PER_RESOURCE,
+} from "../config/resources";
 import type { System } from "../core/engine";
 import type { Unit } from "../types/unit";
+import { hasFinishedBuilding } from "../world/state/count-buildings";
 import { replaceTile } from "../world/state/replace-tile";
 import type { WorldSnapshot, WorldState } from "../world/state/world-state";
 
@@ -18,7 +23,11 @@ function gather(state: WorldSnapshot, unit: Unit, tick: number): WorldSnapshot {
   if (!object) return { ...state, units: withTask(undefined) };
 
   const ticks = task.ticks + 1;
-  if (ticks < TICKS_PER_RESOURCE) {
+  const isDone =
+    ticks >= TICKS_PER_RESOURCE ||
+    (ticks >= WORKSHOP_TICKS_PER_RESOURCE &&
+      hasFinishedBuilding(state.map, "workshop", unit.civilisation));
+  if (!isDone) {
     return { ...state, units: withTask({ ...task, ticks }) };
   }
 
