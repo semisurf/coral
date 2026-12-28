@@ -6,7 +6,7 @@ export function AuthLink(props: ComponentProps<typeof Link>) {
   return (
     <Link
       {...props}
-      className="font-medium text-primary underline underline-offset-4"
+      className="inline-block py-1.5 font-medium text-primary underline underline-offset-4"
     />
   );
 }

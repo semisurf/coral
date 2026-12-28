@@ -47,7 +47,7 @@ interface BuildMenuProps {
 export function BuildMenu({ state, onChoose, onClose }: BuildMenuProps) {
   return (
     <ClosablePanel title="Build" onClose={onClose} className="w-72">
-      <ul className="flex max-h-[calc(100dvh-13rem)] flex-col gap-2 overflow-y-auto">
+      <ul className="flex flex-col gap-2">
         {BUILDING_TYPES.map((building) => {
           const { cost, limit } = BUILDINGS[building];
           const price = cost[PLAYER_CIVILISATION];

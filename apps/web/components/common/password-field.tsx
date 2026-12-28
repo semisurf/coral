@@ -16,7 +16,7 @@ export function PasswordField(
       <Button
         type="button"
         variant="link"
-        className="h-auto justify-self-start p-0"
+        className="h-auto justify-self-start px-0 py-1.5"
         onClick={() => setIsVisible(!isVisible)}
       >
         {isVisible ? "Hide password" : "Show password"}

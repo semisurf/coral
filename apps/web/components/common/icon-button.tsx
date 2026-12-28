@@ -1,4 +1,5 @@
 import * as React from "react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -21,12 +22,23 @@ export function IconButton({
   tooltipSide,
   variant = "ghost",
   size = "icon",
+  className,
   ...props
 }: IconButtonProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button aria-label={label} variant={variant} size={size} {...props} />
+        <Button
+          aria-label={label}
+          variant={variant}
+          size={size}
+          // Fingers need a larger target than a mouse.
+          className={cn(
+            "pointer-coarse:min-h-10 pointer-coarse:min-w-10",
+            className,
+          )}
+          {...props}
+        />
       </TooltipTrigger>
       <TooltipContent side={tooltipSide} sideOffset={6}>
         {label}

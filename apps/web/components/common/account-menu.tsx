@@ -17,14 +17,14 @@ export function AccountMenu({ email, userId, worldId }: AccountMenuProps) {
 
   return (
     <details className="group relative">
-      <summary className="flex cursor-pointer list-none items-center gap-1 underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-1 py-2 underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
         Account
         <ChevronDown
           aria-hidden
           className="size-4 transition-transform group-open:rotate-180"
         />
       </summary>
-      <div className="absolute right-0 z-10 mt-3 grid w-64 gap-4 rounded-xl border bg-card p-4 text-card-foreground shadow-lg">
+      <div className="absolute right-0 z-10 max-sm:-right-20 mt-3 grid w-64 gap-4 rounded-xl border bg-card p-4 text-card-foreground shadow-lg">
         <dl className="grid gap-3">
           {details.map(
             ({ label, value }) =>

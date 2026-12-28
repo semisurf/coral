@@ -110,7 +110,7 @@ async function Header() {
             <a
               key={label}
               href={href}
-              className="hidden underline-offset-4 hover:underline sm:block"
+              className="hidden py-2 underline-offset-4 hover:underline sm:block"
             >
               {label}
             </a>
@@ -121,7 +121,7 @@ async function Header() {
             isSupabaseConfigured && (
               <Link
                 href="/auth/login"
-                className="underline-offset-4 hover:underline"
+                className="py-2 underline-offset-4 hover:underline"
               >
                 Sign in
               </Link>
@@ -367,12 +367,12 @@ function Footer() {
           <span className="font-semibold text-foreground">Coral</span> is open
           source under the MIT licence.
         </p>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3">
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1">
           {footerLinks.map(({ label, href }) => (
             <Link
               key={label}
               href={href}
-              className="underline-offset-4 hover:underline"
+              className="py-2 underline-offset-4 hover:underline"
             >
               {label}
             </Link>

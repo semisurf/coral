@@ -13,17 +13,45 @@ interface Press {
   isDrag: boolean;
 }
 
-/** Drag to pan, scroll to zoom at the pointer, press and release to click. */
+/** Where two fingers are together, and how far apart. */
+interface Pinch {
+  readonly x: number;
+  readonly y: number;
+  readonly distance: number;
+}
+
+function getPinch(input: Phaser.Input.InputPlugin): Pinch | undefined {
+  const { pointer1: a, pointer2: b } = input;
+  if (!a?.isDown || !b?.isDown) return undefined;
+  return {
+    x: (a.x + b.x) / 2,
+    y: (a.y + b.y) / 2,
+    distance: Math.max(Math.hypot(a.x - b.x, a.y - b.y), 1),
+  };
+}
+
+/**
+ * Drag to pan, scroll or pinch to zoom at the pointer, press and release to
+ * click.
+ */
 export function bindPointerInput(
   input: Phaser.Input.InputPlugin,
   camera: CameraController,
   onClick: (screenX: number, screenY: number) => void,
 ): void {
   let press: Press | undefined;
+  let pinch: Pinch | undefined;
+  // Phaser follows only one finger by default.
+  input.addPointer(1);
 
   input.on(
     Phaser.Input.Events.POINTER_DOWN,
     ({ x, y }: Phaser.Input.Pointer) => {
+      pinch = getPinch(input);
+      if (pinch) {
+        press = undefined;
+        return;
+      }
       press = { startX: x, startY: y, lastX: x, lastY: y, isDrag: false };
     },
   );
@@ -31,6 +59,14 @@ export function bindPointerInput(
   input.on(
     Phaser.Input.Events.POINTER_MOVE,
     ({ x, y, isDown }: Phaser.Input.Pointer) => {
+      const nextPinch = pinch && getPinch(input);
+      if (pinch && nextPinch) {
+        camera.pan(pinch.x - nextPinch.x, pinch.y - nextPinch.y);
+        const factor = nextPinch.distance / pinch.distance;
+        camera.zoomBy(factor, nextPinch.x, nextPinch.y);
+        pinch = nextPinch;
+        return;
+      }
       if (!press || !isDown) return;
       const distance = Math.hypot(x - press.startX, y - press.startY);
       if (distance >= DRAG_THRESHOLD) press.isDrag = true;
@@ -46,12 +82,14 @@ export function bindPointerInput(
     ({ x, y, button }: Phaser.Input.Pointer) => {
       const isClick = press && !press.isDrag && button === 0;
       press = undefined;
+      pinch = undefined;
       if (isClick) onClick(x, y);
     },
   );
 
   input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, () => {
     press = undefined;
+    pinch = undefined;
   });
 
   input.on(

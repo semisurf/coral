@@ -64,13 +64,15 @@ export function SeasonDisplay({
     <div className="relative" data-keeps-panel-open>
       <Button
         variant="ghost"
-        className="gap-1.5 px-1.5 has-[>svg]:px-1.5"
+        className="gap-1.5 px-1.5 has-[>svg]:px-1.5 pointer-coarse:h-10"
         aria-expanded={isOpen}
         onClick={() => onOpenChange(!isOpen)}
       >
         <Icon aria-hidden className={cn("size-4", color)} />
-        {/* Small phones only have room for the icon. */}
-        <span className="font-medium max-[430px]:sr-only">{label}</span>
+        {/* Phones only have room for the icon. */}
+        <span className="font-medium max-[430px]:sr-only [@media(max-height:480px)]:sr-only">
+          {label}
+        </span>
         <span className="min-w-8 text-muted-foreground tabular-nums">
           <span className="sr-only">Time left: </span>
           {timeLeft}
@@ -87,7 +89,7 @@ export function SeasonDisplay({
         <ClosablePanel
           title="Seasons"
           onClose={() => onOpenChange(false)}
-          className="absolute top-full right-0 z-10 mt-3 w-72 shadow-lg"
+          className="absolute top-full right-0 z-10 mt-3 max-h-[calc(100dvh-6rem)] w-72 max-w-none shadow-lg"
         >
           <ul className="grid gap-1">
             {SEASONS.map((season) => {

@@ -134,7 +134,7 @@ export function WorldView() {
   }
 
   return (
-    <main className="relative h-dvh overflow-hidden">
+    <main className="relative h-dvh touch-manipulation overflow-hidden">
       <h1 className="sr-only">World</h1>
       <div
         ref={containerRef}
@@ -142,8 +142,8 @@ export function WorldView() {
         aria-label="Isometric island map"
         className="absolute inset-0 touch-none"
       />
-      <div className="pointer-events-none absolute inset-x-4 top-4 flex flex-wrap items-start gap-2">
-        <Panel className="gap-3">
+      <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex flex-wrap items-start gap-2">
+        <Panel className="gap-3 max-[430px]:gap-2 max-[359px]:gap-1">
           <IconButton label="Back to Coral" tooltipSide="bottom" asChild>
             <Link href="/">
               <ArrowLeft />
@@ -201,7 +201,12 @@ export function WorldView() {
         onZoomOut={() => game?.zoomBy(1 / ZOOM_STEP)}
       />
       <Panel className="pointer-events-none absolute bottom-4 left-4 hidden px-3 text-xs text-muted-foreground sm:flex">
-        Move: Drag / WASD / Arrows · Zoom: Scroll / + − · Select: Click
+        <span className="pointer-coarse:hidden">
+          Move: Drag / WASD / Arrows · Zoom: Scroll / + − · Select: Click
+        </span>
+        <span className="hidden pointer-coarse:inline">
+          Move: Drag · Zoom: Pinch / + − · Select: Tap
+        </span>
       </Panel>
     </main>
   );
