@@ -38,12 +38,15 @@ import {
 
 const ZOOM_STEP = 1.25;
 
+type PanelName = "season" | "build" | "info" | "inventory" | "start-again";
+
 export function WorldView() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [game, setGame] = useState<GameHandle | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
   const [loaded, setLoaded] = useState<LoadedWorld | null>(null);
   const [saveResult, setSaveResult] = useState<SaveResult>("saved");
+  const [openPanel, setOpenPanel] = useState<PanelName | null>(null);
   const isElsewhere = saveResult === "conflict";
 
   useEffect(() => {
@@ -101,8 +104,22 @@ export function WorldView() {
     };
   }, [loaded]);
 
+  // Touching anything outside the open panel and its buttons closes it.
+  useEffect(() => {
+    if (!openPanel) return;
+    const closeFromOutside = ({ target }: PointerEvent) => {
+      const isInside =
+        target instanceof Element && target.closest("[data-keeps-panel-open]");
+      if (!isInside) setOpenPanel(null);
+    };
+    document.addEventListener("pointerdown", closeFromOutside, true);
+    return () =>
+      document.removeEventListener("pointerdown", closeFromOutside, true);
+  }, [openPanel]);
+
   function startAgain() {
     if (!loaded) return;
+    setOpenPanel(null);
     setGame(null);
     setSaveResult("saved");
     setLoaded({ store: loaded.store, isUnreadable: false });
@@ -124,7 +141,15 @@ export function WorldView() {
               <ArrowLeft />
             </Link>
           </IconButton>
-          {game && <ClockControls engine={game.engine} />}
+          {game && (
+            <ClockControls
+              engine={game.engine}
+              isSeasonOpen={openPanel === "season"}
+              onSeasonOpenChange={(isOpen) =>
+                setOpenPanel(isOpen ? "season" : null)
+              }
+            />
+          )}
           {!game && !hasFailed && !isElsewhere && !loaded?.isUnreadable && (
             <p role="status">Loading world…</p>
           )}
@@ -155,6 +180,8 @@ export function WorldView() {
             game={game}
             place={loaded.store.place}
             saveResult={saveResult}
+            openPanel={openPanel}
+            onOpenPanelChange={setOpenPanel}
             onStartAgain={startAgain}
           />
         )}
@@ -176,6 +203,8 @@ interface SidePanelsProps {
   game: GameHandle;
   place: WorldStore["place"];
   saveResult: SaveResult;
+  openPanel: PanelName | null;
+  onOpenPanelChange: (panel: PanelName | null) => void;
   onStartAgain: () => void;
 }
 
@@ -184,13 +213,11 @@ function SidePanels({
   game,
   place,
   saveResult,
+  openPanel,
+  onOpenPanelChange,
   onStartAgain,
 }: SidePanelsProps) {
   const { selection, world } = game;
-  const [isBuildOpen, setIsBuildOpen] = useState(false);
-  const [isInfoOpen, setIsInfoOpen] = useState(false);
-  const [isInventoryOpen, setIsInventoryOpen] = useState(false);
-  const [isStartAgainOpen, setIsStartAgainOpen] = useState(false);
   const selected = useSyncExternalStore(
     selection.subscribe,
     selection.getSnapshot,
@@ -213,6 +240,10 @@ function SidePanels({
   const orderError =
     selected && selected.kind !== "tile" ? selected.orderError : undefined;
 
+  const close = () => onOpenPanelChange(null);
+  const toggle = (panel: PanelName) =>
+    onOpenPanelChange(openPanel === panel ? null : panel);
+
   function startPlacement(building: BuildingType) {
     // Without a selected unit, an idle one does the work if there is one.
     const own = units.filter(
@@ -225,59 +256,62 @@ function SidePanels({
       own.find(({ path, task }) => path.length === 0 && !task) ??
       own[0];
     if (!builder) return;
-    setIsBuildOpen(false);
+    close();
     selection.select({ kind: "placement", unitId: builder.id, building });
   }
 
   return (
     <>
-      <Panel className="ml-auto gap-1">
+      <Panel className="ml-auto gap-1" data-keeps-panel-open>
         <IconButton
           label="Build"
           tooltipSide="bottom"
-          variant={isBuildOpen ? "default" : "ghost"}
-          aria-expanded={isBuildOpen}
-          onClick={() => setIsBuildOpen(!isBuildOpen)}
+          variant={openPanel === "build" ? "default" : "ghost"}
+          aria-expanded={openPanel === "build"}
+          onClick={() => toggle("build")}
         >
           <Hammer />
         </IconButton>
         <IconButton
           label="Info"
           tooltipSide="bottom"
-          variant={isInfoOpen ? "default" : "ghost"}
-          aria-expanded={isInfoOpen}
-          onClick={() => setIsInfoOpen(!isInfoOpen)}
+          variant={openPanel === "info" ? "default" : "ghost"}
+          aria-expanded={openPanel === "info"}
+          onClick={() => toggle("info")}
         >
           <Info />
         </IconButton>
         <IconButton
           label="Inventory"
           tooltipSide="bottom"
-          variant={isInventoryOpen ? "default" : "ghost"}
-          aria-expanded={isInventoryOpen}
-          onClick={() => setIsInventoryOpen(!isInventoryOpen)}
+          variant={openPanel === "inventory" ? "default" : "ghost"}
+          aria-expanded={openPanel === "inventory"}
+          onClick={() => toggle("inventory")}
         >
           <Backpack />
         </IconButton>
         <IconButton
           label="Start again"
           tooltipSide="bottom"
-          variant={isStartAgainOpen ? "default" : "ghost"}
-          aria-expanded={isStartAgainOpen}
-          onClick={() => setIsStartAgainOpen(!isStartAgainOpen)}
+          variant={openPanel === "start-again" ? "default" : "ghost"}
+          aria-expanded={openPanel === "start-again"}
+          onClick={() => toggle("start-again")}
         >
           <RotateCcw />
         </IconButton>
       </Panel>
-      <div className="flex basis-full flex-col items-end gap-2">
+      <div
+        className="flex basis-full flex-col items-end gap-2"
+        data-keeps-panel-open
+      >
         {(saveResult === "failed" || saveResult === "signed-out") && (
           <SaveNotice problem={saveResult} />
         )}
-        {isStartAgainOpen && (
+        {openPanel === "start-again" && (
           <StartAgainPanel
             place={place}
             onStartAgain={onStartAgain}
-            onClose={() => setIsStartAgainOpen(false)}
+            onClose={close}
           />
         )}
         {selected?.kind === "placement" && (
@@ -289,7 +323,7 @@ function SidePanels({
           />
         )}
         {orderError && <OrderError error={orderError} />}
-        {trader && (
+        {trader && !openPanel && (
           <TradePanel
             items={stockpiles[PLAYER_CIVILISATION]}
             onTrade={(given, wanted) => {
@@ -303,25 +337,14 @@ function SidePanels({
             onClose={selection.clear}
           />
         )}
-        {isBuildOpen && (
-          <BuildMenu
-            state={state}
-            onChoose={startPlacement}
-            onClose={() => setIsBuildOpen(false)}
-          />
+        {openPanel === "build" && (
+          <BuildMenu state={state} onChoose={startPlacement} onClose={close} />
         )}
-        {isInventoryOpen && (
-          <Inventory
-            items={stockpiles.humans}
-            onClose={() => setIsInventoryOpen(false)}
-          />
+        {openPanel === "inventory" && (
+          <Inventory items={stockpiles.humans} onClose={close} />
         )}
-        {isInfoOpen && (
-          <SelectionInfo
-            selected={selected}
-            world={world}
-            onClose={() => setIsInfoOpen(false)}
-          />
+        {openPanel === "info" && (
+          <SelectionInfo selected={selected} world={world} onClose={close} />
         )}
       </div>
     </>
@@ -367,13 +390,23 @@ function SelectionInfo({ selected, world, onClose }: SelectionInfoProps) {
   return (
     <DetailsPanel
       title="Nothing selected"
-      hint="Click a tile or the settler to see its details."
+      hint="Click a tile or a settler, then open Info to see its details."
       onClose={onClose}
     />
   );
 }
 
-function ClockControls({ engine }: { engine: Engine }) {
+interface ClockControlsProps {
+  engine: Engine;
+  isSeasonOpen: boolean;
+  onSeasonOpenChange: (isOpen: boolean) => void;
+}
+
+function ClockControls({
+  engine,
+  isSeasonOpen,
+  onSeasonOpenChange,
+}: ClockControlsProps) {
   const { status, speed, tick } = useSyncExternalStore(
     engine.subscribe,
     engine.getSnapshot,
@@ -391,7 +424,11 @@ function ClockControls({ engine }: { engine: Engine }) {
         onPausedChange={(paused) => (paused ? engine.pause() : engine.resume())}
         onSpeedChange={engine.setSpeed}
       />
-      <SeasonDisplay tick={tick} />
+      <SeasonDisplay
+        tick={tick}
+        isOpen={isSeasonOpen}
+        onOpenChange={onSeasonOpenChange}
+      />
     </>
   );
 }

@@ -1,4 +1,6 @@
 import { ChevronDown, Flower2, Leaf, Snowflake, Sun } from "lucide-react";
+import { ClosablePanel } from "@/components/common/closable-panel";
+import { Button } from "@/components/ui/button";
 import {
   getSeason,
   getSeasonTicksLeft,
@@ -39,8 +41,18 @@ const seasons: Record<
   },
 };
 
+interface SeasonDisplayProps {
+  tick: number;
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+}
+
 /** The season and the time left in it. Opens to tell what each season does. */
-export function SeasonDisplay({ tick }: { tick: number }) {
+export function SeasonDisplay({
+  tick,
+  isOpen,
+  onOpenChange,
+}: SeasonDisplayProps) {
   const current = getSeason(tick);
   const { label, icon: Icon, color } = seasons[current];
   const seconds = Math.ceil(
@@ -49,8 +61,13 @@ export function SeasonDisplay({ tick }: { tick: number }) {
   const timeLeft = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
   return (
-    <details className="group relative">
-      <summary className="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-md px-1.5 hover:bg-accent [&::-webkit-details-marker]:hidden">
+    <div className="relative" data-keeps-panel-open>
+      <Button
+        variant="ghost"
+        className="gap-1.5 px-1.5 has-[>svg]:px-1.5"
+        aria-expanded={isOpen}
+        onClick={() => onOpenChange(!isOpen)}
+      >
         <Icon aria-hidden className={cn("size-4", color)} />
         {/* Small phones only have room for the icon. */}
         <span className="font-medium max-[430px]:sr-only">{label}</span>
@@ -60,34 +77,50 @@ export function SeasonDisplay({ tick }: { tick: number }) {
         </span>
         <ChevronDown
           aria-hidden
-          className="size-3.5 text-muted-foreground transition-transform group-open:rotate-180 max-[430px]:hidden"
+          className={cn(
+            "size-3.5 text-muted-foreground transition-transform max-[430px]:hidden",
+            isOpen && "rotate-180",
+          )}
         />
-      </summary>
-      <ul className="absolute top-full right-0 z-10 mt-3 grid w-72 gap-1 rounded-xl border bg-card p-2 shadow-lg">
-        {SEASONS.map((season) => {
-          const { label, effect, icon: SeasonIcon, color } = seasons[season];
-          const isCurrent = season === current;
-          return (
-            <li
-              key={season}
-              aria-current={isCurrent || undefined}
-              className={cn(
-                "flex gap-2 rounded-md p-2",
-                isCurrent && "bg-accent",
-              )}
-            >
-              <SeasonIcon
-                aria-hidden
-                className={cn("mt-0.5 size-4 shrink-0", color)}
-              />
-              <div>
-                <p className="font-medium">{label}</p>
-                <p className="text-xs text-muted-foreground">{effect}</p>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </details>
+      </Button>
+      {isOpen && (
+        <ClosablePanel
+          title="Seasons"
+          onClose={() => onOpenChange(false)}
+          className="absolute top-full right-0 z-10 mt-3 w-72 shadow-lg"
+        >
+          <ul className="grid gap-1">
+            {SEASONS.map((season) => {
+              const {
+                label,
+                effect,
+                icon: SeasonIcon,
+                color,
+              } = seasons[season];
+              const isCurrent = season === current;
+              return (
+                <li
+                  key={season}
+                  aria-current={isCurrent || undefined}
+                  className={cn(
+                    "flex gap-2 rounded-md p-2",
+                    isCurrent && "bg-accent",
+                  )}
+                >
+                  <SeasonIcon
+                    aria-hidden
+                    className={cn("mt-0.5 size-4 shrink-0", color)}
+                  />
+                  <div>
+                    <p className="font-medium">{label}</p>
+                    <p className="text-xs text-muted-foreground">{effect}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </ClosablePanel>
+      )}
+    </div>
   );
 }
