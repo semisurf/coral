@@ -28,10 +28,7 @@ const REST_TICKS = 40;
 /** Robots go to a charger when their charge is below this. */
 const CHARGES_BELOW = 40;
 /** What robots keep in stock when they have nothing to build. */
-const RESERVE: Readonly<Partial<Record<ResourceType, number>>> = {
-  metal: 10,
-  energy: 10,
-};
+const RESERVE = { energy: 10 };
 /** Farthest tile a robot strolls to or builds on, along each axis. */
 const STROLL_DISTANCE = 4;
 
