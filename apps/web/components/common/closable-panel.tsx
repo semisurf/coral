@@ -21,8 +21,8 @@ export function ClosablePanel({
   return (
     <Panel
       className={cn(
-        // Leaves room for the bars above, which take two rows on narrow screens.
-        "max-h-[calc(100dvh-10rem)] max-w-full flex-col items-stretch gap-2 p-3 min-[640px]:max-h-[calc(100dvh-6rem)]",
+        // Leaves room for the bar above.
+        "max-h-[calc(100dvh-6rem)] max-w-full flex-col items-stretch gap-2 p-3",
         className,
       )}
     >

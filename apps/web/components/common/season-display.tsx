@@ -64,13 +64,13 @@ export function SeasonDisplay({
     <div className="relative" data-keeps-panel-open>
       <Button
         variant="ghost"
-        className="gap-1.5 px-1.5 has-[>svg]:px-1.5 pointer-coarse:h-10"
+        className="gap-1.5 px-1.5 has-[>svg]:px-1.5 max-[380px]:has-[>svg]:px-0.5 pointer-coarse:h-10"
         aria-expanded={isOpen}
         onClick={() => onOpenChange(!isOpen)}
       >
         <Icon aria-hidden className={cn("size-4", color)} />
         {/* Phones only have room for the icon. */}
-        <span className="font-medium max-[430px]:sr-only [@media(max-height:480px)]:sr-only">
+        <span className="font-medium max-[520px]:sr-only [@media(max-height:480px)]:sr-only">
           {label}
         </span>
         <span className="min-w-8 text-muted-foreground tabular-nums">
@@ -80,7 +80,7 @@ export function SeasonDisplay({
         <ChevronDown
           aria-hidden
           className={cn(
-            "size-3.5 text-muted-foreground transition-transform max-[430px]:hidden",
+            "size-3.5 text-muted-foreground transition-transform max-[520px]:hidden",
             isOpen && "rotate-180",
           )}
         />
@@ -89,7 +89,7 @@ export function SeasonDisplay({
         <ClosablePanel
           title="Seasons"
           onClose={() => onOpenChange(false)}
-          className="absolute top-full right-0 z-10 mt-3 max-h-[calc(100dvh-6rem)] w-72 max-w-none shadow-lg"
+          className="absolute top-full right-0 z-10 mt-3 max-h-[calc(100dvh-6rem)] w-72 max-w-none shadow-lg max-[430px]:-right-6 max-[359px]:-right-14"
         >
           <ul className="grid gap-1">
             {SEASONS.map((season) => {

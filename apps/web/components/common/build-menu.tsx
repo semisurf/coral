@@ -95,7 +95,7 @@ export function BuildMenu({ state, onChoose, onClose }: BuildMenuProps) {
                       ? "You can't have any more"
                       : descriptions[building]}
                   </span>
-                  <span className="flex gap-3 text-xs">
+                  <span className="flex flex-wrap gap-x-3 text-xs">
                     {costs.map(({ resource, needed, owned }) => (
                       <span
                         key={resource}

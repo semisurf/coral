@@ -22,7 +22,7 @@ export function StartAgainPanel({
           : "Your world is saved in this browser."}{" "}
         A new one replaces it, and you can&apos;t get this one back.
       </p>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button variant="destructive" onClick={onStartAgain}>
           Start a new world
         </Button>

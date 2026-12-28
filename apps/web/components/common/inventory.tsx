@@ -8,12 +8,16 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import { RESOURCE_TYPES, type ResourceType } from "@/game/config/resources";
 
 /** Most items one slot can show. Larger amounts use more slots. */
 const STACK_SIZE = 64;
 const COLUMNS = 9;
 const MIN_ROWS = 3;
+/** Phones have less room beside the buttons. */
+const PHONE_COLUMNS = 6;
+const PHONE_MIN_ROWS = 4;
 
 interface Stack {
   readonly resource: ResourceType;
@@ -40,8 +44,11 @@ interface InventoryProps {
 /** Grid of slots with everything that has been gathered. */
 export function Inventory({ items, onClose }: InventoryProps) {
   const stacks = toStacks(items);
-  const rows = Math.max(MIN_ROWS, Math.ceil(stacks.length / COLUMNS));
-  const emptySlots = rows * COLUMNS - stacks.length;
+  const countSlots = (columns: number, minRows: number) =>
+    columns * Math.max(minRows, Math.ceil(stacks.length / columns));
+  const slots = countSlots(COLUMNS, MIN_ROWS);
+  const phoneSlots = countSlots(PHONE_COLUMNS, PHONE_MIN_ROWS);
+  const emptySlots = Math.max(slots, phoneSlots) - stacks.length;
 
   return (
     <ClosablePanel
@@ -52,7 +59,7 @@ export function Inventory({ items, onClose }: InventoryProps) {
       {stacks.length === 0 && (
         <p className="sr-only">Your inventory is empty.</p>
       )}
-      <ul className="grid grid-cols-9 gap-1">
+      <ul className="grid grid-cols-6 gap-1 sm:grid-cols-9">
         {stacks.map(({ resource, amount }, index) => (
           <li key={index}>
             <Tooltip>
@@ -75,7 +82,11 @@ export function Inventory({ items, onClose }: InventoryProps) {
           <li
             key={`empty-${index}`}
             aria-hidden
-            className="aspect-square rounded-md border bg-muted shadow-inner"
+            className={cn(
+              "aspect-square rounded-md border bg-muted shadow-inner",
+              stacks.length + index >= phoneSlots && "max-sm:hidden",
+              stacks.length + index >= slots && "sm:hidden",
+            )}
           />
         ))}
       </ul>

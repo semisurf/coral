@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Turborepo and pnpm workspace configuration.
 - Isometric Nature island on the World page, with raised terrain, trees and rocks.
 - Pan, zoom, pause and speed controls.
+- Layouts for phones, tablets and desktop, with pinch to zoom on touch screens.
 - Home page with an introduction, a guide to playing and answers to common questions.
 - Trees, berry bushes and rocks that come back some time after they run out.
 - A futuristic eastern island with metal and energy, where three robots act on their own.

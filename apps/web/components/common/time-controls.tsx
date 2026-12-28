@@ -21,7 +21,7 @@ export function TimeControls({
   onSpeedChange,
 }: TimeControlsProps) {
   return (
-    <div className="flex items-center gap-2 max-[359px]:gap-1">
+    <div className="flex items-center gap-2 max-[430px]:gap-1 max-[359px]:gap-0.5">
       <IconButton
         label={isPaused ? "Resume" : "Pause"}
         tooltipSide="bottom"
@@ -46,7 +46,7 @@ export function TimeControls({
           <ToggleGroupItem
             key={option}
             value={String(option)}
-            className="max-[430px]:px-2.5 max-[359px]:px-1.5 pointer-coarse:h-10"
+            className="max-[430px]:px-2 max-[359px]:px-1 pointer-coarse:h-10"
           >
             {option}×
           </ToggleGroupItem>

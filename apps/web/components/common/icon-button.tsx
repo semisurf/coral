@@ -34,7 +34,7 @@ export function IconButton({
           size={size}
           // Fingers need a larger target than a mouse.
           className={cn(
-            "pointer-coarse:min-h-10 pointer-coarse:min-w-10",
+            "pointer-coarse:min-h-10 min-[360px]:pointer-coarse:min-w-10",
             className,
           )}
           {...props}

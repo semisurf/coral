@@ -36,6 +36,7 @@ import type { Engine } from "@/game/core/engine";
 import type { Selected } from "@/game/input/selection";
 import { isAtMarket } from "@/game/world/navigation/find-path";
 import type { WorldState } from "@/game/world/state/world-state";
+import { cn } from "@/lib/utils";
 import { startAutosave } from "@/lib/world/autosave";
 import {
   loadWorld,
@@ -143,7 +144,7 @@ export function WorldView() {
         className="absolute inset-0 touch-none"
       />
       <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex flex-wrap items-start gap-2">
-        <Panel className="gap-3 max-[430px]:gap-2 max-[359px]:gap-1">
+        <Panel className="gap-3 max-[430px]:gap-1 max-[359px]:gap-0.5 max-[359px]:p-1">
           <IconButton label="Back to Coral" tooltipSide="bottom" asChild>
             <Link href="/">
               <ArrowLeft />
@@ -158,6 +159,8 @@ export function WorldView() {
               }
             />
           )}
+          {/* Phones have room for this here, not beside the other buttons. */}
+          {game && <AutoPlayButton world={game.world} className="sm:hidden" />}
           {!game && !hasFailed && !isElsewhere && !loaded?.isUnreadable && (
             <p role="status">Loading world…</p>
           )}
@@ -241,7 +244,7 @@ function SidePanels({
     world.getSnapshot,
     world.getSnapshot,
   );
-  const { map, stockpiles, units, isAutoPlay } = state;
+  const { map, stockpiles, units } = state;
   // Selecting a settler at the market is enough to trade.
   const trader = units.find(
     (unit) =>
@@ -272,25 +275,13 @@ function SidePanels({
   }
 
   return (
-    <>
-      <Panel className="ml-auto gap-1" data-keeps-panel-open>
-        <IconButton
-          label={
-            isAutoPlay
-              ? "Auto play is on: your settlers play by themselves"
-              : "Auto play is off: you control your settlers"
-          }
-          tooltipSide="bottom"
-          size="default"
-          className="gap-1.5 px-2.5"
-          variant={isAutoPlay ? "default" : "ghost"}
-          aria-label="Auto play"
-          aria-pressed={isAutoPlay}
-          onClick={() => setAutoPlay(world, !isAutoPlay)}
-        >
-          <Bot />
-          Auto
-        </IconButton>
+    // Phones show the buttons in a column, with the open panel beside it.
+    <div className="flex min-w-0 basis-full items-start gap-2 sm:contents">
+      <Panel
+        className="ml-auto gap-1 max-sm:order-last max-sm:flex-col"
+        data-keeps-panel-open
+      >
+        <AutoPlayButton world={world} className="max-sm:hidden" />
         <IconButton
           label="Build"
           tooltipSide="bottom"
@@ -329,7 +320,7 @@ function SidePanels({
         </IconButton>
       </Panel>
       <div
-        className="flex basis-full flex-col items-end gap-2"
+        className="flex basis-full flex-col items-end gap-2 max-sm:min-w-0 max-sm:flex-1"
         data-keeps-panel-open
       >
         {(saveResult === "failed" || saveResult === "signed-out") && (
@@ -375,7 +366,43 @@ function SidePanels({
           <SelectionInfo selected={selected} world={world} onClose={close} />
         )}
       </div>
-    </>
+    </div>
+  );
+}
+
+interface AutoPlayButtonProps {
+  world: WorldState;
+  className?: string;
+}
+
+function AutoPlayButton({ world, className }: AutoPlayButtonProps) {
+  const { isAutoPlay } = useSyncExternalStore(
+    world.subscribe,
+    world.getSnapshot,
+    world.getSnapshot,
+  );
+
+  return (
+    <IconButton
+      label={
+        isAutoPlay
+          ? "Auto play is on: your settlers play by themselves"
+          : "Auto play is off: you control your settlers"
+      }
+      tooltipSide="bottom"
+      size="default"
+      className={cn(
+        "gap-1.5 px-2.5 max-[480px]:px-1.5 max-[380px]:px-0.5",
+        className,
+      )}
+      variant={isAutoPlay ? "default" : "ghost"}
+      aria-label="Auto play"
+      aria-pressed={isAutoPlay}
+      onClick={() => setAutoPlay(world, !isAutoPlay)}
+    >
+      <Bot className="max-[480px]:hidden" />
+      Auto
+    </IconButton>
   );
 }
 
