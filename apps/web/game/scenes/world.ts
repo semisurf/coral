@@ -16,6 +16,7 @@ import { PlacementPreview } from "../rendering/placement-preview";
 import { renderTerrain } from "../rendering/terrain-renderer";
 import { TileMarker } from "../rendering/tile-marker";
 import { pickTile } from "../rendering/tile-picker";
+import { UnitBars } from "../rendering/unit-bars";
 import { placeUnit, UnitRenderer } from "../rendering/unit-renderer";
 import type { TilePosition, WorldPoint } from "../types/position";
 import type { WorldState } from "../world/state/world-state";
@@ -34,6 +35,7 @@ export class WorldScene extends Phaser.Scene {
   private cameraController?: CameraController;
   private updateKeyboard?: (deltaMs: number) => void;
   private unitRenderer?: UnitRenderer;
+  private unitBars?: UnitBars;
   private markers?: Markers;
   private objectRenderer?: ObjectRenderer;
   private preview?: PlacementPreview;
@@ -55,6 +57,7 @@ export class WorldScene extends Phaser.Scene {
     this.objectRenderer = new ObjectRenderer(this);
     this.preview = new PlacementPreview(this);
     this.unitRenderer = new UnitRenderer(this, map);
+    this.unitBars = new UnitBars(this);
     this.markers = {
       hover: new TileMarker(this, "tile-hover", map),
       selected: new TileMarker(this, "tile-selected", map),
@@ -103,6 +106,7 @@ export class WorldScene extends Phaser.Scene {
     this.engine.advance(Math.max(0, this.game.loop.rawDelta));
     const state = this.world.getSnapshot();
     this.unitRenderer?.update(state, this.engine.tickProgress);
+    this.unitBars?.update(state, this.engine.tickProgress);
     // The object under the pointer may have changed, so look again.
     if (this.objectRenderer?.update(state.map)) this.lastHoverView = "";
     this.updateHover();

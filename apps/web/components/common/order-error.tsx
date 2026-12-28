@@ -6,6 +6,8 @@ const errorMessages: Record<ActionError, string> = {
   "needs-land": "A house needs land.",
   "needs-water": "A boat needs water.",
   "no-shore": "The settler can't reach a beach next to that spot.",
+  "limit-reached": "You can only have one of these.",
+  "too-weak": "This settler is too weak to work. Gather some food first.",
   "cannot-afford": "There aren't enough resources.",
   "nothing-to-build": "There is nothing to build there.",
   occupied: "Something is in the way there.",

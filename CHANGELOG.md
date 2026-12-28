@@ -18,6 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Pan, zoom, pause and speed controls.
 - Home page with an introduction, a guide to playing and answers to common questions.
 - Trees, berry bushes and rocks that come back some time after they run out.
+- Health and hunger for settlers, who eat from the bag and grow weak without food.
+- A limit of one house and one boat.
 - New settlers, who move into finished houses in return for food.
 - Build menu with a house for land and a boat for sailing on water.
 - Gathering of wood, stone and food from trees, rocks and bushes.

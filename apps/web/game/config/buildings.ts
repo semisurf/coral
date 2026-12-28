@@ -8,11 +8,13 @@ interface BuildingConfig {
   /** Ticks of work one unit needs to finish it. */
   readonly ticks: number;
   readonly site: "land" | "water";
+  /** Most that can exist at once. */
+  readonly limit: number;
 }
 
 export const BUILDINGS: Readonly<Record<BuildingType, BuildingConfig>> = {
-  house: { cost: { wood: 20, stone: 10 }, ticks: 60, site: "land" },
-  boat: { cost: { wood: 15 }, ticks: 40, site: "water" },
+  house: { cost: { wood: 20, stone: 10 }, ticks: 60, site: "land", limit: 1 },
+  boat: { cost: { wood: 15 }, ticks: 40, site: "water", limit: 1 },
 };
 
 export interface Building {

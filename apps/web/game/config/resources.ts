@@ -13,11 +13,11 @@ interface NatureResource {
 
 /** What each object gives. */
 export const NATURE_RESOURCES: Readonly<Record<NatureType, NatureResource>> = {
-  "tree-pine": { resource: "wood", amount: 20, regrowTicks: 1200 },
-  "tree-round": { resource: "wood", amount: 20, regrowTicks: 1200 },
-  bush: { resource: "food", amount: 15, regrowTicks: 600 },
-  "rock-small": { resource: "stone", amount: 10, regrowTicks: 3000 },
-  "rock-large": { resource: "stone", amount: 30, regrowTicks: 3000 },
+  "tree-pine": { resource: "wood", amount: 4, regrowTicks: 1200 },
+  "tree-round": { resource: "wood", amount: 4, regrowTicks: 1200 },
+  bush: { resource: "food", amount: 3, regrowTicks: 600 },
+  "rock-small": { resource: "stone", amount: 3, regrowTicks: 3000 },
+  "rock-large": { resource: "stone", amount: 6, regrowTicks: 3000 },
 };
 
 /** Ticks a unit needs to gather one piece of a resource. */

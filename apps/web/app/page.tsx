@@ -26,7 +26,7 @@ const steps = [
   },
   {
     title: "Gather resources",
-    text: "Trees give wood, rocks give stone and bushes give food. They all come back in time.",
+    text: "Trees give wood, rocks give stone and bushes give food. Each holds only a little, so visit several.",
     image: "/assets/nature/tree-round.svg",
   },
   {
@@ -50,7 +50,7 @@ const questions = [
   {
     question: "What can I do in the game today?",
     answer:
-      "You start with one settler on one island. You can explore, gather wood, stone and food, build houses that bring more settlers, and sail boats around the coast.",
+      "You start with one settler on one island. You can explore, gather wood, stone and food, build a house that brings a second settler, and sail a boat around the coast. Settlers get hungry, so keep some food in the bag.",
   },
   {
     question: "Where are the AI agents?",

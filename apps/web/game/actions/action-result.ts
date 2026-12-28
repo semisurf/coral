@@ -7,6 +7,8 @@ export type ActionError =
   | "nothing-to-gather"
   | "nothing-to-build"
   | "cannot-afford"
+  | "limit-reached"
+  | "too-weak"
   | "needs-land"
   | "needs-water"
   | "no-shore";

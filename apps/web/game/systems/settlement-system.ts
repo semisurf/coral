@@ -1,5 +1,5 @@
 import { isFinished } from "../config/buildings";
-import { SETTLER_FOOD_COST } from "../config/units";
+import { MAX_NEED, SETTLER_FOOD_COST } from "../config/units";
 import type { System } from "../core/engine";
 import type { TilePosition } from "../types/position";
 import type { Unit } from "../types/unit";
@@ -33,6 +33,8 @@ function settle(state: WorldSnapshot, house: TilePosition): WorldSnapshot {
     tile,
     path: [],
     stepTicks: 0,
+    health: MAX_NEED,
+    satiety: MAX_NEED,
   };
   return {
     map: replaceTile(map, house, {

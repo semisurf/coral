@@ -23,6 +23,10 @@ export interface Unit {
   readonly path: readonly TilePosition[];
   /** Ticks already spent moving to the first tile of the path. */
   readonly stepTicks: number;
+  /** From 0 to MAX_NEED. A unit without health is too weak to work. */
+  readonly health: number;
+  /** From 0, starving, to MAX_NEED, not hungry at all. */
+  readonly satiety: number;
   /** Work to do once the path is finished. */
   readonly task?: UnitTask;
 }

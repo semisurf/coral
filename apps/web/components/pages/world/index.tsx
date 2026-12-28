@@ -100,11 +100,12 @@ function SidePanels({ game }: { game: GameHandle }) {
     selection.getSnapshot,
     selection.getSnapshot,
   );
-  const { stockpile, units } = useSyncExternalStore(
+  const state = useSyncExternalStore(
     world.subscribe,
     world.getSnapshot,
     world.getSnapshot,
   );
+  const { stockpile, units } = state;
   const orderError =
     selected && selected.kind !== "tile" ? selected.orderError : undefined;
 
@@ -163,7 +164,7 @@ function SidePanels({ game }: { game: GameHandle }) {
         {orderError && <OrderError error={orderError} />}
         {isBuildOpen && (
           <BuildMenu
-            items={stockpile}
+            state={state}
             onChoose={startPlacement}
             onClose={() => setIsBuildOpen(false)}
           />

@@ -10,8 +10,10 @@ import {
   BUILDINGS,
   type BuildingType,
 } from "@/game/config/buildings";
-import { RESOURCE_TYPES, type ResourceType } from "@/game/config/resources";
+import { RESOURCE_TYPES } from "@/game/config/resources";
 import { SETTLER_FOOD_COST } from "@/game/config/units";
+import { countBuildings } from "@/game/world/state/count-buildings";
+import type { WorldSnapshot } from "@/game/world/state/world-state";
 import { cn } from "@/lib/utils";
 
 export const buildingLabels: Record<BuildingType, string> = {
@@ -25,28 +27,33 @@ const descriptions: Record<BuildingType, string> = {
 };
 
 interface BuildMenuProps {
-  items: Readonly<Record<ResourceType, number>>;
+  state: WorldSnapshot;
   onChoose: (building: BuildingType) => void;
   onClose: () => void;
 }
 
 /** Everything that can be built, with what it costs and what is in the bag. */
-export function BuildMenu({ items, onChoose, onClose }: BuildMenuProps) {
+export function BuildMenu({ state, onChoose, onClose }: BuildMenuProps) {
   return (
     <ClosablePanel title="Build" onClose={onClose} className="w-72">
       <ul className="flex flex-col gap-2">
         {BUILDING_TYPES.map((building) => {
-          const { cost } = BUILDINGS[building];
+          const { cost, limit } = BUILDINGS[building];
+          const isAtLimit = countBuildings(state, building) >= limit;
           const costs = RESOURCE_TYPES.flatMap((resource) => {
             const needed = cost[resource];
-            return needed ? [{ resource, needed, owned: items[resource] }] : [];
+            return needed
+              ? [{ resource, needed, owned: state.stockpile[resource] }]
+              : [];
           });
           return (
             <li key={building}>
               <Button
                 variant="outline"
                 className="h-auto w-full justify-start gap-3 p-2"
-                disabled={costs.some(({ needed, owned }) => owned < needed)}
+                disabled={
+                  isAtLimit || costs.some(({ needed, owned }) => owned < needed)
+                }
                 onClick={() => onChoose(building)}
               >
                 <Image
@@ -60,7 +67,9 @@ export function BuildMenu({ items, onChoose, onClose }: BuildMenuProps) {
                 <span className="flex flex-col items-start gap-1">
                   {buildingLabels[building]}
                   <span className="text-xs font-normal text-muted-foreground">
-                    {descriptions[building]}
+                    {isAtLimit
+                      ? "Already built (limit reached)"
+                      : descriptions[building]}
                   </span>
                   <span className="flex gap-3 text-xs">
                     {costs.map(({ resource, needed, owned }) => (

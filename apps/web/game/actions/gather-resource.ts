@@ -1,3 +1,4 @@
+import { NATURE_RESOURCES } from "../config/resources";
 import type { TilePosition } from "../types/position";
 import { findPathBeside } from "../world/navigation/find-path";
 import type { WorldState } from "../world/state/world-state";
@@ -16,6 +17,11 @@ export function gatherResource(
   const tile = state.map.tiles[target.row]?.[target.column];
   if (!tile) return { ok: false, error: "off-map" };
   if (!tile.object) return { ok: false, error: "nothing-to-gather" };
+  // Food is always allowed, or a weak unit could never recover.
+  const { resource } = NATURE_RESOURCES[tile.object.type];
+  if (unit.health === 0 && resource !== "food") {
+    return { ok: false, error: "too-weak" };
+  }
 
   const path = findPathBeside(state, unit, target);
   if (!path) return { ok: false, error: "unreachable" };

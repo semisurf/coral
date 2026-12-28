@@ -19,6 +19,7 @@ export function continueBuilding(
   if (!tile.building || isFinished(tile.building)) {
     return { ok: false, error: "nothing-to-build" };
   }
+  if (unit.health === 0) return { ok: false, error: "too-weak" };
 
   const path = findPathBeside(state, unit, target);
   if (!path) return { ok: false, error: "unreachable" };

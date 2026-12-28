@@ -4,6 +4,7 @@ import type { TilePosition } from "../types/position";
 import type { Unit } from "../types/unit";
 import { findPathBeside } from "../world/navigation/find-path";
 import { isReserved, isUnitOn } from "../world/navigation/unit-tiles";
+import { countBuildings } from "../world/state/count-buildings";
 import { replaceTile } from "../world/state/replace-tile";
 import type {
   Stockpile,
@@ -35,7 +36,9 @@ function planBuilding(
   const tile = state.map.tiles[target.row]?.[target.column];
   if (!tile) return "off-map";
 
-  const { site } = BUILDINGS[type];
+  if (unit.health === 0) return "too-weak";
+  const { site, limit } = BUILDINGS[type];
+  if (countBuildings(state, type) >= limit) return "limit-reached";
   if (site === "land" && tile.terrain === "water") return "needs-land";
   if (site === "water" && tile.terrain !== "water") return "needs-water";
   const isTaken =

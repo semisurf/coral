@@ -10,6 +10,7 @@ import { PreloadScene } from "./scenes/preload";
 import { WorldScene } from "./scenes/world";
 import { createBuildingSystem } from "./systems/building-system";
 import { createGatheringSystem } from "./systems/gathering-system";
+import { createHungerSystem } from "./systems/hunger-system";
 import { createMovementSystem } from "./systems/movement-system";
 import { createRegrowthSystem } from "./systems/regrowth-system";
 import { createSettlementSystem } from "./systems/settlement-system";
@@ -35,6 +36,7 @@ export function createGame(parent: HTMLElement): GameHandle {
       createBuildingSystem(world),
       createSettlementSystem(world),
       createRegrowthSystem(world),
+      createHungerSystem(world),
     ],
   });
   const selection = new Selection();
