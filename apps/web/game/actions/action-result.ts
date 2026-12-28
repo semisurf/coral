@@ -14,7 +14,9 @@ export type ActionError =
   | "blocks-port"
   | "not-yours"
   | "cannot-charge"
-  | "cannot-build";
+  | "cannot-build"
+  | "cannot-trade"
+  | "not-at-market";
 
 /** A refused action changes nothing in the world. */
 export type ActionResult =

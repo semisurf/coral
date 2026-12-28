@@ -40,7 +40,7 @@ const steps = [
   },
   {
     title: "Set sail",
-    text: "Build a boat at the port, then sail to the robots' island for metal and energy, or north to the city.",
+    text: "Build a boat at the port, then sail to the robots' island for metal and energy, or north to the city, where the market swaps them for food, wood or stone.",
     image: "/assets/buildings/boat.svg",
   },
 ];
@@ -54,7 +54,7 @@ const questions = [
   {
     question: "What can I do in the game today?",
     answer:
-      "You start with one settler on a green island. You can gather wood, stone and food, build a house that brings a second settler, and sail a boat to two more islands: one where robots live, and a city that humans and robots share. Settlers get hungry, so keep some food in the bag.",
+      "You start with one settler on a green island. You can gather wood, stone and food, build a house that brings a second settler, and sail a boat to two more islands: one where robots live, and a city that humans and robots share, with a market to trade in. Settlers get hungry, so keep some food in the bag.",
   },
   {
     question: "Where are the AI agents?",

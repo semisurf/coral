@@ -20,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Trees, berry bushes and rocks that come back some time after they run out.
 - A futuristic eastern island with metal and energy, where three robots act on their own.
 - A city island where humans and robots live together as a hybrid civilisation, with roads, buildings, a charger and a port.
+- A market in the city, where settlers swap metal and energy for food, wood or stone.
 - A port on each island, the only place to build, board, park or land a boat.
 - A charger for robots, who also build a futuristic home and boat of their own.
 - Optional accounts with Supabase: sign up, email confirmation, sign in, sign out and password reset.

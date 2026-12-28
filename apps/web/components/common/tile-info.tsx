@@ -43,6 +43,7 @@ const structureLabels: Record<StructureType, string> = {
   apartment: "Apartments",
   greenhouse: "Greenhouse",
   fountain: "Fountain",
+  market: "Market",
 };
 
 function describeBuilding(building: Building): string {
@@ -96,6 +97,11 @@ export function TileInfo({ tile, onClose }: TileInfoProps) {
             ]
           : []),
       ]}
+      hint={
+        tile.structure === "market"
+          ? "Send a settler here to swap metal and energy for food, wood or stone."
+          : undefined
+      }
       onClose={onClose}
     />
   );

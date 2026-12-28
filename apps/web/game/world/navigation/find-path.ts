@@ -184,6 +184,22 @@ export function findPathBeside(
   });
 }
 
+/** Whether a unit stands still next to a market. */
+export function isAtMarket(map: TerrainMap, { tile, path }: Unit): boolean {
+  return (
+    path.length === 0 &&
+    !isWater(map, tile) &&
+    directions.some((step) => {
+      const column = tile.column + step.column;
+      const row = tile.row + step.row;
+      return (
+        map.tiles[row]?.[column]?.structure === "market" &&
+        isWithinReach(map, tile, { column, row })
+      );
+    })
+  );
+}
+
 /** Finds empty land next to a tile that also passes a check. */
 export function findFreeTileBeside(
   map: TerrainMap,

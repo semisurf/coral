@@ -3,6 +3,7 @@ import { continueBuilding } from "../actions/continue-building";
 import { gatherResource } from "../actions/gather-resource";
 import { moveUnit } from "../actions/move-unit";
 import { canPlaceBuilding, placeBuilding } from "../actions/place-building";
+import { visitMarket } from "../actions/visit-market";
 import type { ActionResult } from "../actions/action-result";
 import { CameraController } from "../camera/camera-controller";
 import { isFinished } from "../config/buildings";
@@ -219,9 +220,10 @@ export class WorldScene extends Phaser.Scene {
 
   /** The order depends on what is on the tile. */
   private giveOrder(unitId: string, tile: TilePosition): ActionResult {
-    const { object, building } =
+    const { object, building, structure } =
       this.world.getSnapshot().map.tiles[tile.row][tile.column];
     if (object) return gatherResource(this.world, unitId, tile);
+    if (structure === "market") return visitMarket(this.world, unitId, tile);
     if (building && !isFinished(building)) {
       return continueBuilding(this.world, unitId, tile);
     }

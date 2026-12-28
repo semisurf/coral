@@ -8,6 +8,8 @@ const errorMessages: Record<ActionError, string> = {
   "blocks-port": "That would block the port.",
   "not-yours": "That belongs to someone else.",
   "cannot-build": "This civilisation can't build that.",
+  "cannot-trade": "You can't trade that here.",
+  "not-at-market": "Send a settler to the city's market to trade.",
   "cannot-charge": "Only robots can charge here.",
   "limit-reached": "You can only have one of these.",
   "too-weak": "This settler is too hungry to work. Gather some food first.",

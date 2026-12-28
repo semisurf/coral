@@ -27,7 +27,7 @@ export type ObjectType =
 
 /** Something fixed that fills its tile and gives nothing to gather. */
 export type StructureType =
-  "charger" | "tower" | "apartment" | "greenhouse" | "fountain";
+  "charger" | "tower" | "apartment" | "greenhouse" | "fountain" | "market";
 
 export interface MapObject {
   readonly type: ObjectType;
@@ -92,6 +92,7 @@ const structureSymbols: Readonly<Record<string, StructureType | undefined>> = {
   A: "apartment",
   G: "greenhouse",
   F: "fountain",
+  M: "market",
 };
 
 /** Builds a map from two text grids of the same size. */
@@ -261,7 +262,7 @@ const cityIsland: Island = {
     "------------------",
     "---G-T-o-b---A----",
     "----A---Fb--C-----",
-    "-------bo--T------",
+    "-------bo--T--M---",
     "------------------",
     "---b-o---G---T----",
     "---bb--A---c------",

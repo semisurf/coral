@@ -12,14 +12,17 @@ import { Panel } from "@/components/common/panel";
 import { PlacementHint } from "@/components/common/placement-hint";
 import { TileInfo } from "@/components/common/tile-info";
 import { TimeControls } from "@/components/common/time-controls";
+import { TradePanel } from "@/components/common/trade-panel";
 import { UnitInfo } from "@/components/common/unit-info";
 import { ZoomControls } from "@/components/common/zoom-controls";
 import type { GameHandle } from "@/game";
+import { tradeResources } from "@/game/actions/trade-resources";
 import type { BuildingType } from "@/game/config/buildings";
 import { SIMULATION_SPEEDS } from "@/game/config/simulation";
 import { PLAYER_CIVILISATION } from "@/game/config/units";
 import type { Engine } from "@/game/core/engine";
 import type { Selected } from "@/game/input/selection";
+import { isAtMarket } from "@/game/world/navigation/find-path";
 import type { WorldState } from "@/game/world/state/world-state";
 
 const ZOOM_STEP = 1.25;
@@ -106,7 +109,15 @@ function SidePanels({ game }: { game: GameHandle }) {
     world.getSnapshot,
     world.getSnapshot,
   );
-  const { stockpiles, units } = state;
+  const { map, stockpiles, units } = state;
+  // Selecting a settler at the market is enough to trade.
+  const trader = units.find(
+    (unit) =>
+      selected?.kind === "unit" &&
+      unit.id === selected.unitId &&
+      unit.civilisation === PLAYER_CIVILISATION &&
+      isAtMarket(map, unit),
+  );
   const orderError =
     selected && selected.kind !== "tile" ? selected.orderError : undefined;
 
@@ -167,6 +178,20 @@ function SidePanels({ game }: { game: GameHandle }) {
           />
         )}
         {orderError && <OrderError error={orderError} />}
+        {trader && (
+          <TradePanel
+            items={stockpiles[PLAYER_CIVILISATION]}
+            onTrade={(given, wanted) => {
+              const result = tradeResources(world, trader.id, given, wanted);
+              selection.select({
+                kind: "unit",
+                unitId: trader.id,
+                orderError: result.ok ? undefined : result.error,
+              });
+            }}
+            onClose={selection.clear}
+          />
+        )}
         {isBuildOpen && (
           <BuildMenu
             state={state}

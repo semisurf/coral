@@ -29,6 +29,7 @@ const structureArtwork: Readonly<Record<StructureType, string>> = {
   apartment: "city/apartment",
   greenhouse: "city/greenhouse",
   fountain: "city/fountain",
+  market: "city/market",
 };
 
 interface ObjectArtwork {
