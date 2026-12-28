@@ -27,6 +27,11 @@ export class Clock {
     return this.currentSpeed;
   }
 
+  /** How far time is towards the next tick, from 0 to 1. */
+  get progress(): number {
+    return this.accumulatedMs / this.stepMs;
+  }
+
   setSpeed(speed: number): void {
     if (!Number.isFinite(speed) || speed <= 0) {
       throw new RangeError("speed must be a positive number");

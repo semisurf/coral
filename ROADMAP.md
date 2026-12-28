@@ -17,7 +17,7 @@ Coral is in early development. Phases describe the planned order of work and may
 - [ ] World simulation engine
 - [ ] Entity Component System
 - [ ] Resource generation
-- [ ] Navigation and pathfinding
+- [x] Navigation and pathfinding
 - [ ] World state management
 
 ## Phase 3: Gameplay

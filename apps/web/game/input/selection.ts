@@ -1,17 +1,24 @@
-import type { Tile } from "../config/starter-map";
+import type { MoveError } from "../actions/move-unit";
 import type { TilePosition } from "../types/position";
 
-export type SelectedTile = TilePosition & Tile;
+export type Selected =
+  | { readonly kind: "tile"; readonly tile: TilePosition }
+  | {
+      readonly kind: "unit";
+      readonly unitId: string;
+      /** Why the last order was refused, if it was. */
+      readonly orderError?: MoveError;
+    };
 
-/** Holds the tile the player has selected. This is view state, not world state. */
-export class TileSelection {
+/** Holds what the player has selected. This is view state, not world state. */
+export class Selection {
   private readonly listeners = new Set<() => void>();
-  private selected: SelectedTile | null = null;
+  private selected: Selected | null = null;
 
-  getSnapshot = (): SelectedTile | null => this.selected;
+  getSnapshot = (): Selected | null => this.selected;
 
-  select = (tile: SelectedTile | null): void => {
-    this.selected = tile;
+  select = (selected: Selected | null): void => {
+    this.selected = selected;
     for (const listener of this.listeners) listener();
   };
 

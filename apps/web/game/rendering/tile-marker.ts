@@ -1,10 +1,10 @@
 import type * as Phaser from "phaser";
 import { ASSET_SCALE, markerKey, type MarkerType } from "../config/assets";
 import type { TerrainMap } from "../config/starter-map";
-import type { TilePosition } from "../types/position";
+import type { TilePosition, WorldPoint } from "../types/position";
 import { tileDepth, tileSurface } from "./isometric";
 
-/** Outline drawn on top of one tile. */
+/** Marker drawn flat on the ground. */
 export class TileMarker {
   private readonly image: Phaser.GameObjects.Image;
 
@@ -19,13 +19,23 @@ export class TileMarker {
       .setVisible(false);
   }
 
-  /** Moves the marker to a tile, or hides it when there is none. */
-  show(tile: TilePosition | null | undefined): void {
-    this.image.setVisible(Boolean(tile));
-    if (!tile) return;
+  hide(): void {
+    this.image.setVisible(false);
+  }
+
+  /** Shows the marker on a tile, or hides it when there is none. */
+  showOnTile(tile: TilePosition | undefined): void {
+    if (!tile) return this.hide();
     const { height } = this.map.tiles[tile.row][tile.column];
-    const { x, y } = tileSurface(tile, height);
-    // Above the ground, but below the object standing on it.
-    this.image.setPosition(x, y).setDepth(tileDepth(tile) + 0.25);
+    this.showAt(tileSurface(tile, height), tileDepth(tile));
+  }
+
+  /** Shows the marker at any ground point. */
+  showAt({ x, y }: WorldPoint, groundDepth: number): void {
+    // Above the ground, but below anything standing on it.
+    this.image
+      .setPosition(x, y)
+      .setDepth(groundDepth + 0.25)
+      .setVisible(true);
   }
 }

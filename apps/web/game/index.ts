@@ -2,15 +2,19 @@ import * as Phaser from "phaser";
 import { createPhaserConfig } from "./config/phaser";
 import { SIMULATION_CONFIG } from "./config/simulation";
 import { STARTER_MAP } from "./config/starter-map";
+import { STARTING_UNITS } from "./config/units";
 import { Engine } from "./core/engine";
-import { TileSelection } from "./input/selection";
+import { Selection } from "./input/selection";
 import { BootScene } from "./scenes/boot";
 import { PreloadScene } from "./scenes/preload";
 import { WorldScene } from "./scenes/world";
+import { createMovementSystem } from "./systems/movement-system";
+import { WorldState } from "./world/state/world-state";
 
 export interface GameHandle {
   readonly engine: Engine;
-  readonly selection: TileSelection;
+  readonly world: WorldState;
+  readonly selection: Selection;
   /** Multiplies the zoom, keeping the middle of the view in place. */
   zoomBy(factor: number): void;
   destroy(): void;
@@ -18,9 +22,13 @@ export interface GameHandle {
 
 /** Starts the game inside an element. Browser only: load it dynamically. */
 export function createGame(parent: HTMLElement): GameHandle {
-  const engine = new Engine(SIMULATION_CONFIG);
-  const selection = new TileSelection();
-  const worldScene = new WorldScene(engine, STARTER_MAP, selection);
+  const world = new WorldState(STARTER_MAP, STARTING_UNITS);
+  const engine = new Engine({
+    ...SIMULATION_CONFIG,
+    systems: [createMovementSystem(world)],
+  });
+  const selection = new Selection();
+  const worldScene = new WorldScene(engine, world, selection);
   const game = new Phaser.Game(
     createPhaserConfig(parent, [
       new BootScene(),
@@ -31,6 +39,7 @@ export function createGame(parent: HTMLElement): GameHandle {
 
   return {
     engine,
+    world,
     selection,
     zoomBy: (factor) => worldScene.zoomBy(factor),
     destroy() {

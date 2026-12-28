@@ -144,7 +144,7 @@ A civilisation's type is separate from who controls it. A human player or an aut
 - [ ] World simulation engine
 - [ ] Entity Component System
 - [ ] Resource generation
-- [ ] Navigation and pathfinding
+- [x] Navigation and pathfinding
 - [ ] World state management
 
 ### Phase 3: Gameplay

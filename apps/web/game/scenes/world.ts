@@ -1,10 +1,10 @@
 import * as Phaser from "phaser";
+import { moveUnit } from "../actions/move-unit";
 import { CameraController } from "../camera/camera-controller";
-import type { TerrainMap } from "../config/starter-map";
 import type { Engine } from "../core/engine";
 import { createKeyboardInput } from "../input/keyboard-input";
 import { bindPointerInput } from "../input/pointer-input";
-import type { TileSelection } from "../input/selection";
+import type { Selection } from "../input/selection";
 import { clampToMap, mapCenter } from "../rendering/isometric";
 import {
   renderObjects,
@@ -13,42 +13,57 @@ import {
 import { renderTerrain } from "../rendering/terrain-renderer";
 import { TileMarker } from "../rendering/tile-marker";
 import { pickTile } from "../rendering/tile-picker";
-import type { TilePosition } from "../types/position";
+import { placeUnit, UnitRenderer } from "../rendering/unit-renderer";
+import type { TilePosition, WorldPoint } from "../types/position";
+import type { WorldState } from "../world/state/world-state";
 
-/** Connects the engine to rendering, camera and input. */
+interface Markers {
+  readonly hover: TileMarker;
+  readonly selected: TileMarker;
+  readonly target: TileMarker;
+}
+
+/** Connects the simulation to rendering, camera and input. */
 export class WorldScene extends Phaser.Scene {
   private cameraController?: CameraController;
   private updateKeyboard?: (deltaMs: number) => void;
-  private hoverMarker?: TileMarker;
+  private unitRenderer?: UnitRenderer;
+  private markers?: Markers;
   private objects: readonly RenderedObject[] = [];
   private isMouseOver = false;
   private lastHoverView = "";
 
   constructor(
     private readonly engine: Engine,
-    private readonly map: TerrainMap,
-    private readonly selection: TileSelection,
+    private readonly world: WorldState,
+    private readonly selection: Selection,
   ) {
     super("world");
   }
 
   create(): void {
-    renderTerrain(this, this.map);
-    this.objects = renderObjects(this, this.map);
+    const { map } = this.world;
+    renderTerrain(this, map);
+    this.objects = renderObjects(this, map);
+    this.unitRenderer = new UnitRenderer(this, map);
+    this.markers = {
+      hover: new TileMarker(this, "tile-hover", map),
+      selected: new TileMarker(this, "tile-selected", map),
+      target: new TileMarker(this, "move-target", map),
+    };
 
     const camera = new CameraController(
       this.cameras.main,
-      mapCenter(this.map),
-      (point) => clampToMap(point, this.map),
+      mapCenter(map),
+      (point) => clampToMap(point, map),
     );
     this.cameraController = camera;
-    bindPointerInput(this.input, camera, (x, y) => this.selectAt(x, y));
+    bindPointerInput(this.input, camera, (x, y) => this.handleClick(x, y));
     if (this.input.keyboard) {
       this.updateKeyboard = createKeyboardInput(this.input.keyboard, camera);
       this.input.keyboard.on("keydown-ESC", this.selection.clear);
     }
 
-    this.hoverMarker = new TileMarker(this, "tile-hover", this.map);
     this.input.on(
       Phaser.Input.Events.POINTER_MOVE,
       (pointer: Phaser.Input.Pointer) => {
@@ -60,15 +75,9 @@ export class WorldScene extends Phaser.Scene {
       this.isMouseOver = false;
     });
 
-    const selectedMarker = new TileMarker(this, "tile-selected", this.map);
-    const unsubscribe = this.selection.subscribe(() =>
-      selectedMarker.show(this.selection.getSnapshot()),
-    );
-
     this.scale.on(Phaser.Scale.Events.RESIZE, camera.apply);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, camera.apply);
-      unsubscribe();
     });
 
     this.engine.start();
@@ -81,9 +90,11 @@ export class WorldScene extends Phaser.Scene {
 
   update(_time: number, deltaMs: number): void {
     this.updateKeyboard?.(deltaMs);
-    this.updateHover();
     // Phaser smooths deltaMs, which would make the simulation clock drift.
     this.engine.advance(Math.max(0, this.game.loop.rawDelta));
+    this.unitRenderer?.update(this.world.getUnits(), this.engine.tickProgress);
+    this.updateHover();
+    this.updateSelection();
   }
 
   /** Runs every frame, because the map can move under a still pointer. */
@@ -95,20 +106,59 @@ export class WorldScene extends Phaser.Scene {
       : "none";
     if (view === this.lastHoverView) return;
     this.lastHoverView = view;
-    this.hoverMarker?.show(this.isMouseOver ? this.tileAt(x, y) : null);
-  }
-
-  private selectAt(screenX: number, screenY: number): void {
-    const position = this.tileAt(screenX, screenY);
-    this.selection.select(
-      position
-        ? { ...position, ...this.map.tiles[position.row][position.column] }
-        : null,
+    this.markers?.hover.showOnTile(
+      this.isMouseOver ? this.tileAt(this.toWorld(x, y)) : undefined,
     );
   }
 
-  private tileAt(screenX: number, screenY: number): TilePosition | undefined {
-    const point = this.cameras.main.getWorldPoint(screenX, screenY);
-    return pickTile(point, this.map, this.objects, this.textures);
+  private updateSelection(): void {
+    if (!this.markers) return;
+    const { selected: marker, target } = this.markers;
+    const selected = this.selection.getSnapshot();
+    const unit =
+      selected?.kind === "unit"
+        ? this.world.getUnit(selected.unitId)
+        : undefined;
+
+    target.showOnTile(unit?.path.at(-1));
+    if (unit) {
+      const { ground, depth } = placeUnit(
+        unit,
+        this.world.map,
+        this.engine.tickProgress,
+      );
+      marker.showAt(ground, depth);
+    } else {
+      marker.showOnTile(selected?.kind === "tile" ? selected.tile : undefined);
+    }
+  }
+
+  /** Selects a unit or tile, or sends the selected unit to a tile. */
+  private handleClick(screenX: number, screenY: number): void {
+    const point = this.toWorld(screenX, screenY);
+    const unitId = this.unitRenderer?.unitAt(point);
+    if (unitId) return this.selection.select({ kind: "unit", unitId });
+
+    const tile = this.tileAt(point);
+    if (!tile) return this.selection.clear();
+
+    const selected = this.selection.getSnapshot();
+    if (selected?.kind !== "unit") {
+      return this.selection.select({ kind: "tile", tile });
+    }
+    const result = moveUnit(this.world, selected.unitId, tile);
+    this.selection.select({
+      kind: "unit",
+      unitId: selected.unitId,
+      orderError: result.ok ? undefined : result.error,
+    });
+  }
+
+  private toWorld(screenX: number, screenY: number): WorldPoint {
+    return this.cameras.main.getWorldPoint(screenX, screenY);
+  }
+
+  private tileAt(point: WorldPoint): TilePosition | undefined {
+    return pickTile(point, this.world.map, this.objects, this.textures);
   }
 }

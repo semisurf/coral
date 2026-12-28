@@ -2,10 +2,7 @@ import type * as Phaser from "phaser";
 import { ASSET_SCALE, natureKey } from "../config/assets";
 import type { TerrainMap } from "../config/starter-map";
 import type { TilePosition } from "../types/position";
-import { tileDepth, tileSurface } from "./isometric";
-
-/** Distance from the tile centre down to the bottom edge of the artwork. */
-const FOOT_OFFSET = 4;
+import { FOOT_OFFSET, tileDepth, tileSurface } from "./isometric";
 
 export interface RenderedObject {
   readonly tile: TilePosition;

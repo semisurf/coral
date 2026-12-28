@@ -7,11 +7,11 @@ import { IconButton } from "@/components/common/icon-button";
 import { Panel } from "@/components/common/panel";
 import { TileInfo } from "@/components/common/tile-info";
 import { TimeControls } from "@/components/common/time-controls";
+import { UnitInfo } from "@/components/common/unit-info";
 import { ZoomControls } from "@/components/common/zoom-controls";
 import type { GameHandle } from "@/game";
 import { SIMULATION_SPEEDS } from "@/game/config/simulation";
 import type { Engine } from "@/game/core/engine";
-import type { TileSelection } from "@/game/input/selection";
 
 const ZOOM_STEP = 1.25;
 
@@ -65,7 +65,7 @@ export function WorldView() {
           <p role="alert">The world could not start. Reload to try again.</p>
         )}
       </Panel>
-      {game && <SelectedTileInfo selection={game.selection} />}
+      {game && <SelectionDetails game={game} />}
       <ZoomControls
         className="absolute right-4 bottom-4"
         disabled={!game}
@@ -74,24 +74,47 @@ export function WorldView() {
       />
       <Panel className="pointer-events-none absolute bottom-4 left-4 hidden px-3 text-xs text-muted-foreground sm:flex">
         Drag, arrow keys or WASD to move. Scroll or + and − to zoom. Click a
-        tile for details.
+        tile or the settler to select it.
       </Panel>
     </main>
   );
 }
 
-function SelectedTileInfo({ selection }: { selection: TileSelection }) {
-  const tile = useSyncExternalStore(
+function SelectionDetails({ game }: { game: GameHandle }) {
+  const { selection, world } = game;
+  const selected = useSyncExternalStore(
     selection.subscribe,
     selection.getSnapshot,
     selection.getSnapshot,
   );
+  const units = useSyncExternalStore(
+    world.subscribe,
+    world.getUnits,
+    world.getUnits,
+  );
+  const unit =
+    selected?.kind === "unit"
+      ? units.find(({ id }) => id === selected.unitId)
+      : undefined;
+
   return (
     <div
       aria-live="polite"
       className="absolute bottom-4 left-4 sm:top-4 sm:right-4 sm:bottom-auto sm:left-auto"
     >
-      {tile && <TileInfo tile={tile} onClose={selection.clear} />}
+      {selected?.kind === "tile" && (
+        <TileInfo
+          tile={world.map.tiles[selected.tile.row][selected.tile.column]}
+          onClose={selection.clear}
+        />
+      )}
+      {selected?.kind === "unit" && unit && (
+        <UnitInfo
+          unit={unit}
+          orderError={selected.orderError}
+          onClose={selection.clear}
+        />
+      )}
     </div>
   );
 }

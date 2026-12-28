@@ -46,6 +46,11 @@ export class Engine {
     this.publish({ speed });
   };
 
+  /** How far time is towards the next tick, for smooth rendering. */
+  get tickProgress(): number {
+    return this.clock.progress;
+  }
+
   /** Processes the ticks due after the given real time. Ignored unless running. */
   advance(elapsedMs: number): void {
     if (this.snapshot.status !== "running") return;
