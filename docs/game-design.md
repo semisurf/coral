@@ -60,7 +60,21 @@ Create a living digital world where humans and artificial intelligence coexist, 
 - Delegate responsibilities to autonomous agents.
 - Observe and manage agent activities.
 
+## Worlds
+
+Coral has three worlds: Nature, Future and Space. See [World design](world-design.md#worlds).
+
 ## Civilisations
+
+### Types
+
+- **Humans:** Biological societies focused on survival, creativity, cultural development, cooperation and technological advancement.
+- **Aliens:** Extraterrestrial societies with unique biological characteristics, abilities, cultures, technologies and evolutionary paths.
+- **Robots:** Machine-based societies focused on artificial intelligence, automation, self-replication, industrial development and technological evolution.
+
+A civilisation's type is separate from who controls it. A human player or an autonomous agent can lead any type.
+
+### Capabilities
 
 - Human-controlled civilisations.
 - Agent-controlled civilisations.

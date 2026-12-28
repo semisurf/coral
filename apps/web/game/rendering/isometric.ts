@@ -2,13 +2,26 @@ import type { MapSize, TilePosition, WorldPoint } from "../types/position";
 
 export const TILE_WIDTH = 64;
 export const TILE_HEIGHT = 32;
+/** Pixels between one ground level and the next. */
+export const LEVEL_HEIGHT = 8;
 
-/** Returns the centre of a tile in world space. */
+/** Returns the centre of a tile at ground level 0 in world space. */
 export function tileToWorld({ column, row }: TilePosition): WorldPoint {
   return {
     x: ((column - row) * TILE_WIDTH) / 2,
     y: ((column + row) * TILE_HEIGHT) / 2,
   };
+}
+
+/** Returns the centre of a tile's top face when raised to a ground level. */
+export function tileSurface(tile: TilePosition, height: number): WorldPoint {
+  const { x, y } = tileToWorld(tile);
+  return { x, y: y - height * LEVEL_HEIGHT };
+}
+
+/** Draw order: tiles nearer the viewer have a higher depth. */
+export function tileDepth({ column, row }: TilePosition): number {
+  return column + row;
 }
 
 /** Inverse of tileToWorld. The result can be fractional. */

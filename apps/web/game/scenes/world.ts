@@ -5,6 +5,7 @@ import type { Engine } from "../core/engine";
 import { createKeyboardInput } from "../input/keyboard-input";
 import { bindPointerInput } from "../input/pointer-input";
 import { clampToMap, mapCenter } from "../rendering/isometric";
+import { renderObjects } from "../rendering/object-renderer";
 import { renderTerrain } from "../rendering/terrain-renderer";
 
 /** Connects the engine to rendering, camera and input. */
@@ -21,6 +22,7 @@ export class WorldScene extends Phaser.Scene {
 
   create(): void {
     renderTerrain(this, this.map);
+    renderObjects(this, this.map);
 
     const camera = new CameraController(
       this.cameras.main,

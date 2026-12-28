@@ -1,5 +1,11 @@
 # World Design
 
+## Worlds
+
+- **Nature:** A natural world featuring forests, mountains, rivers and oceans, focused on survival, exploration, agriculture and settlement building.
+- **Future:** A futuristic world featuring advanced cities, robotics, automation, industrial infrastructure and technological evolution.
+- **Space:** An interplanetary world featuring planets, moons, asteroids and space stations, focused on exploration, colonisation and extraterrestrial resources.
+
 ## World Simulation Requirements
 
 - Procedurally generated terrain and environments.
