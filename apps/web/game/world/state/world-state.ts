@@ -1,6 +1,16 @@
+import type { ResourceType } from "../../config/resources";
 import type { TerrainMap } from "../../config/starter-map";
 import type { Unit } from "../../types/unit";
 import { getBlocker } from "../navigation/find-path";
+
+export type Stockpile = Readonly<Record<ResourceType, number>>;
+
+export interface WorldSnapshot {
+  readonly map: TerrainMap;
+  readonly units: readonly Unit[];
+  /** Resources gathered so far. */
+  readonly stockpile: Stockpile;
+}
 
 /**
  * The single authoritative world state. Only actions and systems may change
@@ -8,31 +18,36 @@ import { getBlocker } from "../navigation/find-path";
  */
 export class WorldState {
   private readonly listeners = new Set<() => void>();
-  private units: readonly Unit[];
+  private snapshot: WorldSnapshot;
 
-  constructor(
-    readonly map: TerrainMap,
-    units: readonly Unit[],
-  ) {
+  constructor(map: TerrainMap, units: readonly Unit[]) {
     for (const { id, tile } of units) {
       const ground = map.tiles[tile.row]?.[tile.column];
       if (!ground || getBlocker(ground)) {
         throw new Error(`Unit "${id}" cannot start on this tile`);
       }
     }
-    this.units = units;
+    this.snapshot = { map, units, stockpile: { wood: 0, stone: 0, food: 0 } };
   }
 
-  /** Returns the same array until a unit changes. */
-  getUnits = (): readonly Unit[] => this.units;
+  /** Returns the same object until something changes. */
+  getSnapshot = (): WorldSnapshot => this.snapshot;
 
   getUnit(id: string): Unit | undefined {
-    return this.units.find((unit) => unit.id === id);
+    return this.snapshot.units.find((unit) => unit.id === id);
   }
 
-  setUnits(units: readonly Unit[]): void {
-    this.units = units;
+  update(changes: Partial<WorldSnapshot>): void {
+    this.snapshot = { ...this.snapshot, ...changes };
     for (const listener of this.listeners) listener();
+  }
+
+  replaceUnit(unit: Unit): void {
+    this.update({
+      units: this.snapshot.units.map((other) =>
+        other.id === unit.id ? unit : other,
+      ),
+    });
   }
 
   /** Calls the listener after each change. Returns an unsubscribe function. */

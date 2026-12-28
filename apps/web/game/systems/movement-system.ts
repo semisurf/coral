@@ -17,9 +17,9 @@ export function createMovementSystem(world: WorldState): System {
   return {
     name: "movement",
     update() {
-      const units = world.getUnits();
+      const { units } = world.getSnapshot();
       if (units.some((unit) => unit.path.length > 0)) {
-        world.setUnits(units.map(walk));
+        world.update({ units: units.map(walk) });
       }
     },
   };

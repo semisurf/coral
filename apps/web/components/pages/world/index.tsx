@@ -5,13 +5,16 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { IconButton } from "@/components/common/icon-button";
 import { Panel } from "@/components/common/panel";
+import { ResourceCounter } from "@/components/common/resource-counter";
 import { TileInfo } from "@/components/common/tile-info";
 import { TimeControls } from "@/components/common/time-controls";
 import { UnitInfo } from "@/components/common/unit-info";
 import { ZoomControls } from "@/components/common/zoom-controls";
 import type { GameHandle } from "@/game";
+import { RESOURCE_TYPES } from "@/game/config/resources";
 import { SIMULATION_SPEEDS } from "@/game/config/simulation";
 import type { Engine } from "@/game/core/engine";
+import type { WorldState } from "@/game/world/state/world-state";
 
 const ZOOM_STEP = 1.25;
 
@@ -53,18 +56,21 @@ export function WorldView() {
         aria-label="Isometric island map"
         className="absolute inset-0 touch-none"
       />
-      <Panel className="absolute top-4 left-4 gap-3">
-        <IconButton label="Back to Coral" tooltipSide="bottom" asChild>
-          <Link href="/">
-            <ArrowLeft />
-          </Link>
-        </IconButton>
-        {game && <ClockControls engine={game.engine} />}
-        {!game && !hasFailed && <p role="status">Loading world…</p>}
-        {hasFailed && (
-          <p role="alert">The world could not start. Reload to try again.</p>
-        )}
-      </Panel>
+      <div className="absolute top-4 left-4 flex flex-col items-start gap-2">
+        <Panel className="gap-3">
+          <IconButton label="Back to Coral" tooltipSide="bottom" asChild>
+            <Link href="/">
+              <ArrowLeft />
+            </Link>
+          </IconButton>
+          {game && <ClockControls engine={game.engine} />}
+          {!game && !hasFailed && <p role="status">Loading world…</p>}
+          {hasFailed && (
+            <p role="alert">The world could not start. Reload to try again.</p>
+          )}
+        </Panel>
+        {game && <Resources world={game.world} />}
+      </div>
       {game && <SelectionDetails game={game} />}
       <ZoomControls
         className="absolute right-4 bottom-4"
@@ -80,6 +86,25 @@ export function WorldView() {
   );
 }
 
+function Resources({ world }: { world: WorldState }) {
+  const { stockpile } = useSyncExternalStore(
+    world.subscribe,
+    world.getSnapshot,
+    world.getSnapshot,
+  );
+  return (
+    <Panel role="group" aria-label="Resources" className="gap-4 px-3">
+      {RESOURCE_TYPES.map((resource) => (
+        <ResourceCounter
+          key={resource}
+          resource={resource}
+          amount={stockpile[resource]}
+        />
+      ))}
+    </Panel>
+  );
+}
+
 function SelectionDetails({ game }: { game: GameHandle }) {
   const { selection, world } = game;
   const selected = useSyncExternalStore(
@@ -87,10 +112,10 @@ function SelectionDetails({ game }: { game: GameHandle }) {
     selection.getSnapshot,
     selection.getSnapshot,
   );
-  const units = useSyncExternalStore(
+  const { map, units } = useSyncExternalStore(
     world.subscribe,
-    world.getUnits,
-    world.getUnits,
+    world.getSnapshot,
+    world.getSnapshot,
   );
   const unit =
     selected?.kind === "unit"
@@ -104,7 +129,7 @@ function SelectionDetails({ game }: { game: GameHandle }) {
     >
       {selected?.kind === "tile" && (
         <TileInfo
-          tile={world.map.tiles[selected.tile.row][selected.tile.column]}
+          tile={map.tiles[selected.tile.row][selected.tile.column]}
           onClose={selection.clear}
         />
       )}

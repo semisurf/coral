@@ -23,7 +23,7 @@ Coral is in early development. Phases describe the planned order of work and may
 ## Phase 3: Gameplay
 
 - [ ] Human player controls
-- [ ] Resource gathering
+- [x] Resource gathering
 - [ ] Building construction
 - [ ] Settlement management
 - [ ] Civilisation management

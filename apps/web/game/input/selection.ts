@@ -1,4 +1,4 @@
-import type { MoveError } from "../actions/move-unit";
+import type { ActionError } from "../actions/action-result";
 import type { TilePosition } from "../types/position";
 
 export type Selected =
@@ -7,7 +7,7 @@ export type Selected =
       readonly kind: "unit";
       readonly unitId: string;
       /** Why the last order was refused, if it was. */
-      readonly orderError?: MoveError;
+      readonly orderError?: ActionError;
     };
 
 /** Holds what the player has selected. This is view state, not world state. */

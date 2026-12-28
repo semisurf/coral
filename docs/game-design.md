@@ -150,7 +150,7 @@ A civilisation's type is separate from who controls it. A human player or an aut
 ### Phase 3: Gameplay
 
 - [ ] Human player controls
-- [ ] Resource gathering
+- [x] Resource gathering
 - [ ] Building construction
 - [ ] Settlement management
 - [ ] Civilisation management

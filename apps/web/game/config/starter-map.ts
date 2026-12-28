@@ -1,14 +1,21 @@
 import type { MapSize } from "../types/position";
+import { NATURE_RESOURCES } from "./resources";
 
 export type TerrainType = "water" | "sand" | "grass" | "forest" | "rock";
 export type NatureType =
   "tree-pine" | "tree-round" | "bush" | "rock-small" | "rock-large";
 
+export interface NatureObject {
+  readonly type: NatureType;
+  /** Pieces of its resource left to gather. */
+  readonly amount: number;
+}
+
 export interface Tile {
   readonly terrain: TerrainType;
   /** Ground level in whole steps. Water is 0. */
   readonly height: number;
-  readonly object?: NatureType;
+  readonly object?: NatureObject;
 }
 
 export interface TerrainMap extends MapSize {
@@ -58,11 +65,13 @@ export function parseTerrainMap(
       if (!(objectSymbol in objectSymbols)) {
         throw new Error(`Unknown object symbol "${objectSymbol}"`);
       }
-      const object = objectSymbols[objectSymbol];
-      if (object && tile.terrain === "water") {
-        throw new Error(`Map row ${row} has a ${object} on water`);
+      const type = objectSymbols[objectSymbol];
+      if (!type) return tile;
+      if (tile.terrain === "water") {
+        throw new Error(`Map row ${row} has a ${type} on water`);
       }
-      return { ...tile, object };
+      const { amount } = NATURE_RESOURCES[type];
+      return { ...tile, object: { type, amount } };
     });
   });
   return { columns, rows, tiles };

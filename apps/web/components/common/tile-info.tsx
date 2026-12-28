@@ -1,4 +1,6 @@
 import { DetailsPanel } from "@/components/common/details-panel";
+import { resourceLabels } from "@/components/common/resource-counter";
+import { NATURE_RESOURCES } from "@/game/config/resources";
 import type { NatureType, TerrainType, Tile } from "@/game/config/starter-map";
 
 const terrainLabels: Record<TerrainType, string> = {
@@ -24,12 +26,21 @@ interface TileInfoProps {
 
 /** Details of the selected tile. */
 export function TileInfo({ tile, onClose }: TileInfoProps) {
+  const { object } = tile;
   return (
     <DetailsPanel
       title={terrainLabels[tile.terrain]}
       details={[
         ["Height", tile.height],
-        ["Object", tile.object ? objectLabels[tile.object] : "None"],
+        ["Object", object ? objectLabels[object.type] : "None"],
+        ...(object
+          ? [
+              [
+                `${resourceLabels[NATURE_RESOURCES[object.type].resource]} left`,
+                object.amount,
+              ] as const,
+            ]
+          : []),
       ]}
       onClose={onClose}
     />

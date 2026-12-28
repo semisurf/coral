@@ -1,6 +1,7 @@
 import type { TerrainMap, Tile } from "../../config/starter-map";
 import { MAX_CLIMB } from "../../config/units";
 import type { TilePosition } from "../../types/position";
+import type { Unit } from "../../types/unit";
 
 export type TileBlocker = "water" | "occupied";
 
@@ -11,6 +12,23 @@ export function getBlocker(tile: Tile): TileBlocker | undefined {
   return undefined;
 }
 
+export function isSameTile(a: TilePosition, b: TilePosition): boolean {
+  return a.column === b.column && a.row === b.row;
+}
+
+/** Whether two tiles share an edge and are close enough in height to cross. */
+export function isWithinReach(
+  map: TerrainMap,
+  a: TilePosition,
+  b: TilePosition,
+): boolean {
+  const distance = Math.abs(a.column - b.column) + Math.abs(a.row - b.row);
+  const climb = Math.abs(
+    map.tiles[a.row][a.column].height - map.tiles[b.row][b.column].height,
+  );
+  return distance === 1 && climb <= MAX_CLIMB;
+}
+
 const directions = [
   { column: 1, row: 0 },
   { column: 0, row: 1 },
@@ -19,26 +37,34 @@ const directions = [
 ] as const;
 
 /**
- * Finds a shortest walkable route, without the starting tile.
- * Returns undefined if there is none. Every step costs the same, so a
+ * Finds a shortest walkable route to the nearest goal, without the starting
+ * tile. Returns undefined if there is none. Every step costs the same, so a
  * breadth-first search is enough.
  */
 export function findPath(
   map: TerrainMap,
   from: TilePosition,
-  to: TilePosition,
+  isGoal: (tile: TilePosition) => boolean,
 ): TilePosition[] | undefined {
   const indexOf = ({ column, row }: TilePosition) => row * map.columns + column;
   const cameFrom = new Map<number, TilePosition | null>([
     [indexOf(from), null],
   ]);
   const queue: TilePosition[] = [from];
-  const target = indexOf(to);
 
   // The queue grows while it is being read.
   for (const current of queue) {
-    if (indexOf(current) === target) break;
-    const { height } = map.tiles[current.row][current.column];
+    if (isGoal(current)) {
+      const path: TilePosition[] = [];
+      let step = current;
+      let previous = cameFrom.get(indexOf(step));
+      while (previous) {
+        path.push(step);
+        step = previous;
+        previous = cameFrom.get(indexOf(step));
+      }
+      return path.reverse();
+    }
 
     for (const direction of directions) {
       const next = {
@@ -46,24 +72,25 @@ export function findPath(
         row: current.row + direction.row,
       };
       const tile = map.tiles[next.row]?.[next.column];
-      if (!tile || cameFrom.has(indexOf(next))) continue;
-      if (getBlocker(tile)) continue;
-      if (Math.abs(tile.height - height) > MAX_CLIMB) continue;
+      if (!tile || cameFrom.has(indexOf(next)) || getBlocker(tile)) continue;
+      if (!isWithinReach(map, current, next)) continue;
       cameFrom.set(indexOf(next), current);
       queue.push(next);
     }
   }
+  return undefined;
+}
 
-  if (!cameFrom.has(target)) return undefined;
-  const path: TilePosition[] = [];
-  let step: TilePosition = to;
-  for (
-    let previous = cameFrom.get(target);
-    previous;
-    previous = cameFrom.get(indexOf(previous))
-  ) {
-    path.push(step);
-    step = previous;
-  }
-  return path.reverse();
+/**
+ * Finds a new path for a unit that may already be walking. A unit between two
+ * tiles finishes that step before it turns.
+ */
+export function findUnitPath(
+  map: TerrainMap,
+  unit: Unit,
+  isGoal: (tile: TilePosition) => boolean,
+): TilePosition[] | undefined {
+  const currentStep = unit.path.slice(0, unit.stepTicks > 0 ? 1 : 0);
+  const route = findPath(map, currentStep[0] ?? unit.tile, isGoal);
+  return route && [...currentStep, ...route];
 }

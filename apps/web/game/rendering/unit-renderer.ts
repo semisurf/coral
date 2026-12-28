@@ -1,13 +1,12 @@
 import type * as Phaser from "phaser";
 import { ASSET_SCALE, unitKey } from "../config/assets";
+import { TICKS_PER_RESOURCE } from "../config/resources";
 import type { TerrainMap } from "../config/starter-map";
 import { TICKS_PER_TILE } from "../config/units";
 import type { WorldPoint } from "../types/position";
 import type { Unit } from "../types/unit";
 import { FOOT_OFFSET, tileDepth, tileSurface } from "./isometric";
 
-/** Extra pixels around a unit that still count as clicking it. */
-const CLICK_MARGIN = 4;
 const BOB_HEIGHT = 1.5;
 
 export interface UnitPlacement {
@@ -62,11 +61,14 @@ export class UnitRenderer {
   update(units: readonly Unit[], tickProgress: number): void {
     for (const unit of units) {
       const { ground, depth } = placeUnit(unit, this.map, tickProgress);
-      const stepProgress = (unit.stepTicks + tickProgress) / TICKS_PER_TILE;
-      const bob =
-        unit.path.length > 0
-          ? Math.abs(Math.sin(stepProgress * Math.PI * 2)) * BOB_HEIGHT
-          : 0;
+      const stepProgress =
+        unit.path.length === 0 && unit.gathering
+          ? (unit.gathering.ticks + tickProgress) / TICKS_PER_RESOURCE
+          : (unit.stepTicks + tickProgress) / TICKS_PER_TILE;
+      const isBusy = unit.path.length > 0 || unit.gathering;
+      const bob = isBusy
+        ? Math.abs(Math.sin(stepProgress * Math.PI * 2)) * BOB_HEIGHT
+        : 0;
       this.imageFor(unit)
         .setPosition(ground.x, ground.y + FOOT_OFFSET - bob)
         // Just below the objects on tiles at the same distance.
@@ -74,14 +76,15 @@ export class UnitRenderer {
     }
   }
 
-  unitAt({ x, y }: WorldPoint): string | undefined {
+  /** Finds a unit at a point, or within a margin of it in pixels. */
+  unitAt({ x, y }: WorldPoint, margin: number): string | undefined {
     for (const [id, image] of this.images) {
       const { left, right, top, bottom } = image.getBounds();
       const isInside =
-        x >= left - CLICK_MARGIN &&
-        x <= right + CLICK_MARGIN &&
-        y >= top - CLICK_MARGIN &&
-        y <= bottom + CLICK_MARGIN;
+        x >= left - margin &&
+        x <= right + margin &&
+        y >= top - margin &&
+        y <= bottom + margin;
       if (isInside) return id;
     }
     return undefined;
