@@ -110,6 +110,12 @@ function Header() {
               {label}
             </a>
           ))}
+          <Link
+            href="/auth/login"
+            className="underline-offset-4 hover:underline"
+          >
+            Sign in
+          </Link>
           <Button asChild variant="secondary">
             <Link href="/world">Play</Link>
           </Button>
