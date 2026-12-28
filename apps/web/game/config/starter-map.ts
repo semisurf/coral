@@ -12,11 +12,18 @@ export interface NatureObject {
   readonly amount: number;
 }
 
+/** An object that ran out and is coming back. Units can walk over it. */
+export interface Regrowth {
+  readonly type: NatureType;
+  readonly readyAtTick: number;
+}
+
 export interface Tile {
   readonly terrain: TerrainType;
   /** Ground level in whole steps. Water is 0. */
   readonly height: number;
   readonly object?: NatureObject;
+  readonly regrowth?: Regrowth;
   readonly building?: Building;
 }
 

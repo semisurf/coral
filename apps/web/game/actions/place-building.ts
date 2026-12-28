@@ -47,6 +47,8 @@ function planBuilding(
 
   const map = replaceTile(state.map, target, {
     building: { type, progress: 0 },
+    // Clears anything coming back there.
+    regrowth: undefined,
   });
   const path = findPathBeside({ ...state, map }, unit, target);
   if (!path) return site === "water" ? "no-shore" : "unreachable";

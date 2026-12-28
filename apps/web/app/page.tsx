@@ -26,7 +26,7 @@ const steps = [
   },
   {
     title: "Gather resources",
-    text: "Trees give wood, rocks give stone and bushes give food. Everything you collect goes in your bag.",
+    text: "Trees give wood, rocks give stone and bushes give food. They all come back in time.",
     image: "/assets/nature/tree-round.svg",
   },
   {

@@ -5,7 +5,7 @@ import { replaceTile } from "../world/state/replace-tile";
 import type { WorldSnapshot, WorldState } from "../world/state/world-state";
 
 /** Advances one unit's gathering by a tick. */
-function gather(state: WorldSnapshot, unit: Unit): WorldSnapshot {
+function gather(state: WorldSnapshot, unit: Unit, tick: number): WorldSnapshot {
   const { task } = unit;
   if (task?.kind !== "gather" || unit.path.length > 0) return state;
 
@@ -22,12 +22,14 @@ function gather(state: WorldSnapshot, unit: Unit): WorldSnapshot {
     return { ...state, units: withTask({ ...task, ticks }) };
   }
 
-  const { resource } = NATURE_RESOURCES[object.type];
+  const { type } = object;
+  const { resource, regrowTicks } = NATURE_RESOURCES[type];
   const amount = object.amount - 1;
   const isEmpty = amount === 0;
   return {
     map: replaceTile(state.map, task.tile, {
       object: isEmpty ? undefined : { ...object, amount },
+      regrowth: isEmpty ? { type, readyAtTick: tick + regrowTicks } : undefined,
     }),
     units: withTask(isEmpty ? undefined : { ...task, ticks: 0 }),
     stockpile: {
@@ -41,9 +43,12 @@ function gather(state: WorldSnapshot, unit: Unit): WorldSnapshot {
 export function createGatheringSystem(world: WorldState): System {
   return {
     name: "gathering",
-    update() {
+    update({ tick }) {
       const before = world.getSnapshot();
-      const after = before.units.reduce(gather, before);
+      const after = before.units.reduce(
+        (state, unit) => gather(state, unit, tick),
+        before,
+      );
       if (after !== before) world.update(after);
     },
   };

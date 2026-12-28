@@ -29,6 +29,12 @@ function describeBuilding(building: Building): string {
   return `${label}, ${Math.floor(done * 100)}% built`;
 }
 
+function describeObject({ object, regrowth }: Tile): string {
+  if (object) return objectLabels[object.type];
+  if (regrowth) return `${objectLabels[regrowth.type]}, coming back`;
+  return "None";
+}
+
 interface TileInfoProps {
   tile: Tile;
   onClose: () => void;
@@ -44,7 +50,7 @@ export function TileInfo({ tile, onClose }: TileInfoProps) {
         ["Height", tile.height],
         building
           ? ["Building", describeBuilding(building)]
-          : ["Object", object ? objectLabels[object.type] : "None"],
+          : ["Object", describeObject(tile)],
         ...(building?.type === "house" && isFinished(building)
           ? [
               [

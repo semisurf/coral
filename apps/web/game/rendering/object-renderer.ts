@@ -1,5 +1,10 @@
 import type * as Phaser from "phaser";
-import { ASSET_SCALE, buildingKey, natureKey } from "../config/assets";
+import {
+  ASSET_SCALE,
+  buildingKey,
+  natureKey,
+  regrowthKey,
+} from "../config/assets";
 import { isFinished } from "../config/buildings";
 import type { TerrainMap, Tile } from "../config/starter-map";
 import type { TilePosition } from "../types/position";
@@ -22,7 +27,11 @@ interface Appearance {
   readonly depth: number;
 }
 
-function getAppearance({ object, building }: Tile): Appearance | undefined {
+function getAppearance({
+  object,
+  building,
+  regrowth,
+}: Tile): Appearance | undefined {
   if (building) {
     return {
       texture: buildingKey(building.type, isFinished(building)),
@@ -36,6 +45,14 @@ function getAppearance({ object, building }: Tile): Appearance | undefined {
       texture: natureKey(object.type),
       footOffset: FOOT_OFFSET,
       depth: 0.5,
+    };
+  }
+  if (regrowth) {
+    return {
+      texture: regrowthKey(regrowth.type),
+      footOffset: FOOT_OFFSET,
+      // Units walk over it, so they are drawn in front.
+      depth: 0.3,
     };
   }
   return undefined;
