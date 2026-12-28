@@ -4,6 +4,7 @@ import {
   isOccupied,
   isSameTile,
 } from "../world/navigation/find-path";
+import { isReserved } from "../world/navigation/unit-tiles";
 import type { WorldState } from "../world/state/world-state";
 import type { ActionResult } from "./action-result";
 
@@ -16,16 +17,18 @@ export function moveUnit(
   unitId: string,
   target: TilePosition,
 ): ActionResult {
-  const { map } = world.getSnapshot();
+  const state = world.getSnapshot();
   const unit = world.getUnit(unitId);
   if (!unit) return { ok: false, error: "unknown-unit" };
 
-  const tile = map.tiles[target.row]?.[target.column];
+  const tile = state.map.tiles[target.row]?.[target.column];
   if (!tile) return { ok: false, error: "off-map" };
-  if (isOccupied(tile)) return { ok: false, error: "occupied" };
+  if (isOccupied(tile) || isReserved(state.units, unit, target)) {
+    return { ok: false, error: "occupied" };
+  }
 
   const isOnWater = tile.terrain === "water";
-  const path = findUnitPath(map, unit, {
+  const path = findUnitPath(state, unit, {
     isGoal: (position) => isSameTile(position, target),
     canBoard: isOnWater,
   });

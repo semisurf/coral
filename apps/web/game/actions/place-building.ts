@@ -2,7 +2,8 @@ import { BUILDINGS, type BuildingType } from "../config/buildings";
 import { RESOURCE_TYPES } from "../config/resources";
 import type { TilePosition } from "../types/position";
 import type { Unit } from "../types/unit";
-import { findPathBeside, isSameTile } from "../world/navigation/find-path";
+import { findPathBeside } from "../world/navigation/find-path";
+import { isReserved, isUnitOn } from "../world/navigation/unit-tiles";
 import { replaceTile } from "../world/state/replace-tile";
 import type {
   Stockpile,
@@ -20,15 +21,6 @@ function pay(stockpile: Stockpile, type: BuildingType): Stockpile | undefined {
     if (left[resource] < 0) return undefined;
   }
   return left;
-}
-
-function isUnitOn(
-  { tile, path, stepTicks }: Unit,
-  target: TilePosition,
-): boolean {
-  return (
-    isSameTile(tile, target) || (stepTicks > 0 && isSameTile(path[0], target))
-  );
 }
 
 /** Works out the world after placing a building, or why it is not allowed. */
@@ -49,13 +41,14 @@ function planBuilding(
   const isTaken =
     tile.object ||
     tile.building ||
+    isReserved(state.units, unit, target) ||
     state.units.some((other) => isUnitOn(other, target));
   if (isTaken) return "occupied";
 
   const map = replaceTile(state.map, target, {
     building: { type, progress: 0 },
   });
-  const path = findPathBeside(map, unit, target);
+  const path = findPathBeside({ ...state, map }, unit, target);
   if (!path) return site === "water" ? "no-shore" : "unreachable";
   const stockpile = pay(state.stockpile, type);
   if (!stockpile) return "cannot-afford";

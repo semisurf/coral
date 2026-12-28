@@ -10,17 +10,17 @@ export function continueBuilding(
   unitId: string,
   target: TilePosition,
 ): ActionResult {
-  const { map } = world.getSnapshot();
+  const state = world.getSnapshot();
   const unit = world.getUnit(unitId);
   if (!unit) return { ok: false, error: "unknown-unit" };
 
-  const tile = map.tiles[target.row]?.[target.column];
+  const tile = state.map.tiles[target.row]?.[target.column];
   if (!tile) return { ok: false, error: "off-map" };
   if (!tile.building || isFinished(tile.building)) {
     return { ok: false, error: "nothing-to-build" };
   }
 
-  const path = findPathBeside(map, unit, target);
+  const path = findPathBeside(state, unit, target);
   if (!path) return { ok: false, error: "unreachable" };
 
   world.replaceUnit({ ...unit, path, task: { kind: "build", tile: target } });

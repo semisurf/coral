@@ -3,6 +3,8 @@ import type { TerrainMap, Tile } from "../../config/starter-map";
 import { MAX_CLIMB } from "../../config/units";
 import type { TilePosition } from "../../types/position";
 import type { Unit } from "../../types/unit";
+import type { WorldSnapshot } from "../state/world-state";
+import { isReserved, isUnitOn } from "./unit-tiles";
 
 /** Whether an object or building fills a tile. A finished boat can be boarded. */
 export function isOccupied({ object, building }: Tile): boolean {
@@ -35,10 +37,10 @@ function isWithinReach(
 }
 
 /**
- * Whether a unit can take a step. Units walk on land, get on water only by
+ * Whether a step is allowed by the ground. Units walk on land, get on water only by
  * boarding a boat, and then sail until they step ashore.
  */
-export function canStep(
+function canCross(
   map: TerrainMap,
   from: TilePosition,
   to: TilePosition,
@@ -48,6 +50,20 @@ export function canStep(
   if (tile.terrain !== "water") return true;
   const hasBoat = tile.building !== undefined;
   return isWater(map, from) ? !hasBoat : hasBoat;
+}
+
+/** Units can pass each other on land, but a water tile holds only one boat. */
+export function canStep(
+  { map, units }: WorldSnapshot,
+  unit: Unit,
+  from: TilePosition,
+  to: TilePosition,
+): boolean {
+  if (!canCross(map, from, to)) return false;
+  return (
+    !isWater(map, to) ||
+    !units.some((other) => other.id !== unit.id && isUnitOn(other, to))
+  );
 }
 
 const directions = [
@@ -68,11 +84,13 @@ interface PathGoal {
  * Returns undefined if there is none. Every step costs the same, so a
  * breadth-first search is enough.
  */
-export function findPath(
-  map: TerrainMap,
+function findPath(
+  state: WorldSnapshot,
+  unit: Unit,
   from: TilePosition,
   { isGoal, canBoard }: PathGoal,
 ): TilePosition[] | undefined {
+  const { map } = state;
   const indexOf = ({ column, row }: TilePosition) => row * map.columns + column;
   const cameFrom = new Map<number, TilePosition | null>([
     [indexOf(from), null],
@@ -99,7 +117,8 @@ export function findPath(
         row: current.row + direction.row,
       };
       if (!map.tiles[next.row]?.[next.column]) continue;
-      if (cameFrom.has(indexOf(next)) || !canStep(map, current, next)) continue;
+      if (cameFrom.has(indexOf(next)) || !canStep(state, unit, current, next))
+        continue;
       const isBoarding = isWater(map, next) && !isWater(map, current);
       if (isBoarding && !canBoard) continue;
       cameFrom.set(indexOf(next), current);
@@ -114,23 +133,47 @@ export function findPath(
  * tiles finishes that step before it turns.
  */
 export function findUnitPath(
-  map: TerrainMap,
+  state: WorldSnapshot,
   unit: Unit,
   goal: PathGoal,
 ): TilePosition[] | undefined {
   const currentStep = unit.path.slice(0, unit.stepTicks > 0 ? 1 : 0);
-  const route = findPath(map, currentStep[0] ?? unit.tile, goal);
+  const route = findPath(state, unit, currentStep[0] ?? unit.tile, goal);
   return route && [...currentStep, ...route];
 }
 
-/** Finds a path to land next to a tile, from where a unit can work on it. */
+/** Finds a path to free land next to a tile, from where a unit can work on it. */
 export function findPathBeside(
-  map: TerrainMap,
+  state: WorldSnapshot,
   unit: Unit,
   target: TilePosition,
 ): TilePosition[] | undefined {
-  return findUnitPath(map, unit, {
-    isGoal: (tile) => !isWater(map, tile) && isWithinReach(map, tile, target),
+  const { map, units } = state;
+  return findUnitPath(state, unit, {
+    isGoal: (tile) =>
+      !isWater(map, tile) &&
+      isWithinReach(map, tile, target) &&
+      !isReserved(units, unit, tile),
     canBoard: false,
   });
+}
+
+/** Finds empty land next to a tile that also passes a check. */
+export function findFreeTileBeside(
+  map: TerrainMap,
+  { column, row }: TilePosition,
+  isFree: (tile: TilePosition) => boolean,
+): TilePosition | undefined {
+  return directions
+    .map((step) => ({ column: column + step.column, row: row + step.row }))
+    .find((tile) => {
+      const ground = map.tiles[tile.row]?.[tile.column];
+      return (
+        ground !== undefined &&
+        ground.terrain !== "water" &&
+        !isOccupied(ground) &&
+        isWithinReach(map, tile, { column, row }) &&
+        isFree(tile)
+      );
+    });
 }

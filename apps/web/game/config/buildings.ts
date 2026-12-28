@@ -19,6 +19,8 @@ export interface Building {
   readonly type: BuildingType;
   /** Ticks of work done so far. */
   readonly progress: number;
+  /** Whether a house has brought its settler. */
+  readonly hasSettler?: boolean;
 }
 
 export function isFinished({ type, progress }: Building): boolean {

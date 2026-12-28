@@ -31,7 +31,7 @@ const steps = [
   },
   {
     title: "Build a house",
-    text: "Choose a house from the build menu and place it on empty land. Your settler does the rest.",
+    text: "Place a house on empty land and your settler builds it. With enough food, a new settler moves in.",
     image: "/assets/buildings/house.svg",
   },
   {
@@ -50,7 +50,7 @@ const questions = [
   {
     question: "What can I do in the game today?",
     answer:
-      "There is one island and one settler. You can explore, gather wood, stone and food, build houses and boats, and sail around the coast.",
+      "You start with one settler on one island. You can explore, gather wood, stone and food, build houses that bring more settlers, and sail boats around the coast.",
   },
   {
     question: "Where are the AI agents?",

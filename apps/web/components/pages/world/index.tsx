@@ -109,9 +109,12 @@ function SidePanels({ game }: { game: GameHandle }) {
     selected && selected.kind !== "tile" ? selected.orderError : undefined;
 
   function startPlacement(building: BuildingType) {
-    // Without a selected unit, the first one does the work.
+    // Without a selected unit, an idle one does the work if there is one.
+    const idle = units.find(({ path, task }) => path.length === 0 && !task);
     const unitId =
-      selected && selected.kind !== "tile" ? selected.unitId : units[0]?.id;
+      selected && selected.kind !== "tile"
+        ? selected.unitId
+        : (idle ?? units[0])?.id;
     if (!unitId) return;
     setIsBuildOpen(false);
     selection.select({ kind: "placement", unitId, building });
@@ -203,7 +206,14 @@ function SelectionInfo({ selected, world, onClose }: SelectionInfoProps) {
   if (unit) {
     const { column, row } = unit.tile;
     const isAfloat = map.tiles[row][column].terrain === "water";
-    return <UnitInfo unit={unit} isAfloat={isAfloat} onClose={onClose} />;
+    return (
+      <UnitInfo
+        unit={unit}
+        number={units.indexOf(unit) + 1}
+        isAfloat={isAfloat}
+        onClose={onClose}
+      />
+    );
   }
   return (
     <DetailsPanel

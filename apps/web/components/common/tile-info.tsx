@@ -4,6 +4,7 @@ import { resourceLabels } from "@/components/common/resource-icon";
 import { BUILDINGS, isFinished, type Building } from "@/game/config/buildings";
 import { NATURE_RESOURCES } from "@/game/config/resources";
 import type { NatureType, TerrainType, Tile } from "@/game/config/starter-map";
+import { SETTLER_FOOD_COST } from "@/game/config/units";
 
 const terrainLabels: Record<TerrainType, string> = {
   water: "Water",
@@ -44,6 +45,16 @@ export function TileInfo({ tile, onClose }: TileInfoProps) {
         building
           ? ["Building", describeBuilding(building)]
           : ["Object", object ? objectLabels[object.type] : "None"],
+        ...(building?.type === "house" && isFinished(building)
+          ? [
+              [
+                "Settler",
+                building.hasSettler
+                  ? "Moved in"
+                  : `Waiting for ${SETTLER_FOOD_COST} food`,
+              ] as const,
+            ]
+          : []),
         ...(object
           ? [
               [

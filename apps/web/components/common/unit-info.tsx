@@ -14,15 +14,17 @@ function getStatus({ path, task }: Unit, isAfloat: boolean): string {
 
 interface UnitInfoProps {
   unit: Unit;
+  /** Tells units of the same type apart. */
+  number: number;
   isAfloat: boolean;
   onClose: () => void;
 }
 
 /** Details of the selected unit. */
-export function UnitInfo({ unit, isAfloat, onClose }: UnitInfoProps) {
+export function UnitInfo({ unit, number, isAfloat, onClose }: UnitInfoProps) {
   return (
     <DetailsPanel
-      title={typeLabels[unit.type]}
+      title={`${typeLabels[unit.type]} ${number}`}
       details={[
         ["Civilisation", civilisationLabels[unit.civilisation]],
         ["Status", getStatus(unit, isAfloat)],

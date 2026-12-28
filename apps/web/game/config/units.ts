@@ -6,6 +6,9 @@ export const TICKS_PER_TILE = 4;
 /** Largest height difference a unit can walk up or down. */
 export const MAX_CLIMB = 1;
 
+/** Food paid for each settler who moves into a house. */
+export const SETTLER_FOOD_COST = 10;
+
 export const STARTING_UNITS: readonly Unit[] = [
   {
     id: "settler-1",

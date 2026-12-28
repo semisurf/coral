@@ -2,7 +2,12 @@ import { BUILDINGS } from "../config/buildings";
 import { TICKS_PER_TILE } from "../config/units";
 import type { System } from "../core/engine";
 import type { Unit } from "../types/unit";
-import { canStep, isWater } from "../world/navigation/find-path";
+import {
+  canStep,
+  findUnitPath,
+  isSameTile,
+  isWater,
+} from "../world/navigation/find-path";
 import { replaceTile } from "../world/state/replace-tile";
 import type { WorldSnapshot, WorldState } from "../world/state/world-state";
 
@@ -16,8 +21,14 @@ function move(state: WorldSnapshot, unit: Unit): WorldSnapshot {
     );
 
   // The way may have been blocked, or the boat taken, since the order.
-  if (unit.stepTicks === 0 && !canStep(state.map, unit.tile, next)) {
-    return { ...state, units: withUnit({ path: [], task: undefined }) };
+  if (unit.stepTicks === 0 && !canStep(state, unit, unit.tile, next)) {
+    const end = unit.path[unit.path.length - 1];
+    const path = findUnitPath(state, unit, {
+      isGoal: (tile) => isSameTile(tile, end),
+      canBoard: isWater(state.map, end),
+    });
+    const changes = path ? { path } : { path: [], task: undefined };
+    return { ...state, units: withUnit(changes) };
   }
 
   const stepTicks = unit.stepTicks + 1;
