@@ -4,7 +4,7 @@ Thanks for helping. Please read the [Code of Conduct](CODE_OF_CONDUCT.md) before
 
 ## Setup
 
-Requirements: Node.js 20 or later and pnpm 10.
+Requirements: Node.js 22.12 or later (except 23 and 25) and pnpm 10.
 
 ```bash
 git clone https://github.com/semisurf/coral.git
@@ -19,7 +19,7 @@ pnpm dev
 1. Open an issue for larger changes so we can agree on the approach first.
 2. Create a branch from `main`, for example `feat/resource-gathering`.
 3. Make small, focused changes.
-4. Run `pnpm lint` and `pnpm typecheck` before you push.
+4. Run `pnpm lint`, `pnpm typecheck` and `pnpm test` before you push.
 5. Open a pull request that explains what changed and why.
 
 ## Commit Messages

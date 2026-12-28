@@ -17,8 +17,9 @@ Read `README.md` and `docs/architecture.md` before you make structural changes. 
 | Build               | `pnpm build`     |
 | Lint                | `pnpm lint`      |
 | Type check          | `pnpm typecheck` |
+| Unit tests          | `pnpm test`      |
 
-Run lint and typecheck before you finish a task.
+Run lint, typecheck and tests before you finish a task.
 
 ## Structure
 
