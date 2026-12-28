@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { IconButton } from "@/components/common/icon-button";
 import { Panel } from "@/components/common/panel";
 import { TimeControls } from "@/components/common/time-controls";
 import { ZoomControls } from "@/components/common/zoom-controls";
@@ -50,9 +52,11 @@ export function WorldView() {
         className="absolute inset-0 touch-none"
       />
       <Panel className="absolute top-4 left-4 gap-3">
-        <Link className="px-2 underline" href="/">
-          Back to Coral
-        </Link>
+        <IconButton label="Back to Coral" tooltipSide="bottom" asChild>
+          <Link href="/">
+            <ArrowLeft />
+          </Link>
+        </IconButton>
         {game && <ClockControls engine={game.engine} />}
         {!game && !hasFailed && <p role="status">Loading world…</p>}
         {hasFailed && (

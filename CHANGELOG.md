@@ -14,4 +14,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Junie guidelines in `.junie/guidelines.md`.
 - Turborepo and pnpm workspace configuration.
 - Isometric starter map on the World page, with pan, zoom, pause and speed controls.
+- Shared interface components in `apps/web/components/common`.
+- Original terrain, nature and marker artwork in `apps/web/public/assets`.
 - Fixed-timestep simulation engine with seeded random numbers.
