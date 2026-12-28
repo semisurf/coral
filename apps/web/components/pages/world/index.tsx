@@ -2,18 +2,20 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Backpack, Info } from "lucide-react";
+import { DetailsPanel } from "@/components/common/details-panel";
 import { IconButton } from "@/components/common/icon-button";
+import { Inventory } from "@/components/common/inventory";
+import { OrderError } from "@/components/common/order-error";
 import { Panel } from "@/components/common/panel";
-import { ResourceCounter } from "@/components/common/resource-counter";
 import { TileInfo } from "@/components/common/tile-info";
 import { TimeControls } from "@/components/common/time-controls";
 import { UnitInfo } from "@/components/common/unit-info";
 import { ZoomControls } from "@/components/common/zoom-controls";
 import type { GameHandle } from "@/game";
-import { RESOURCE_TYPES } from "@/game/config/resources";
 import { SIMULATION_SPEEDS } from "@/game/config/simulation";
 import type { Engine } from "@/game/core/engine";
+import type { Selected } from "@/game/input/selection";
 import type { WorldState } from "@/game/world/state/world-state";
 
 const ZOOM_STEP = 1.25;
@@ -56,7 +58,7 @@ export function WorldView() {
         aria-label="Isometric island map"
         className="absolute inset-0 touch-none"
       />
-      <div className="absolute top-4 left-4 flex flex-col items-start gap-2">
+      <div className="pointer-events-none absolute inset-x-4 top-4 flex flex-wrap items-start gap-2">
         <Panel className="gap-3">
           <IconButton label="Back to Coral" tooltipSide="bottom" asChild>
             <Link href="/">
@@ -69,9 +71,8 @@ export function WorldView() {
             <p role="alert">The world could not start. Reload to try again.</p>
           )}
         </Panel>
-        {game && <Resources world={game.world} />}
+        {game && <SidePanels game={game} />}
       </div>
-      {game && <SelectionDetails game={game} />}
       <ZoomControls
         className="absolute right-4 bottom-4"
         disabled={!game}
@@ -86,66 +87,95 @@ export function WorldView() {
   );
 }
 
-function Resources({ world }: { world: WorldState }) {
-  const { stockpile } = useSyncExternalStore(
-    world.subscribe,
-    world.getSnapshot,
-    world.getSnapshot,
-  );
-  return (
-    <Panel role="group" aria-label="Resources" className="gap-4 px-3">
-      {RESOURCE_TYPES.map((resource) => (
-        <ResourceCounter
-          key={resource}
-          resource={resource}
-          amount={stockpile[resource]}
-        />
-      ))}
-    </Panel>
-  );
-}
-
-function SelectionDetails({ game }: { game: GameHandle }) {
+/** Info and inventory buttons, with the panels they open. */
+function SidePanels({ game }: { game: GameHandle }) {
   const { selection, world } = game;
+  const [isInfoOpen, setIsInfoOpen] = useState(false);
+  const [isInventoryOpen, setIsInventoryOpen] = useState(false);
   const selected = useSyncExternalStore(
     selection.subscribe,
     selection.getSnapshot,
     selection.getSnapshot,
   );
+  const { stockpile } = useSyncExternalStore(
+    world.subscribe,
+    world.getSnapshot,
+    world.getSnapshot,
+  );
+  const orderError =
+    selected?.kind === "unit" ? selected.orderError : undefined;
+
+  return (
+    <>
+      <Panel className="ml-auto gap-1">
+        <IconButton
+          label="Info"
+          tooltipSide="bottom"
+          variant={isInfoOpen ? "default" : "ghost"}
+          aria-expanded={isInfoOpen}
+          onClick={() => setIsInfoOpen(!isInfoOpen)}
+        >
+          <Info />
+        </IconButton>
+        <IconButton
+          label="Inventory"
+          tooltipSide="bottom"
+          variant={isInventoryOpen ? "default" : "ghost"}
+          aria-expanded={isInventoryOpen}
+          onClick={() => setIsInventoryOpen(!isInventoryOpen)}
+        >
+          <Backpack />
+        </IconButton>
+      </Panel>
+      <div className="flex basis-full flex-col items-end gap-2">
+        {orderError && <OrderError error={orderError} />}
+        {isInventoryOpen && (
+          <Inventory
+            items={stockpile}
+            onClose={() => setIsInventoryOpen(false)}
+          />
+        )}
+        {isInfoOpen && (
+          <SelectionInfo
+            selected={selected}
+            world={world}
+            onClose={() => setIsInfoOpen(false)}
+          />
+        )}
+      </div>
+    </>
+  );
+}
+
+interface SelectionInfoProps {
+  selected: Selected | null;
+  world: WorldState;
+  onClose: () => void;
+}
+
+function SelectionInfo({ selected, world, onClose }: SelectionInfoProps) {
   const { map, units } = useSyncExternalStore(
     world.subscribe,
     world.getSnapshot,
     world.getSnapshot,
   );
-  const unit =
-    selected?.kind === "unit"
-      ? units.find(({ id }) => id === selected.unitId)
-      : undefined;
-
+  if (selected?.kind === "tile") {
+    const { column, row } = selected.tile;
+    return <TileInfo tile={map.tiles[row][column]} onClose={onClose} />;
+  }
+  const unit = units.find(({ id }) => id === selected?.unitId);
+  if (unit) return <UnitInfo unit={unit} onClose={onClose} />;
   return (
-    <div
-      aria-live="polite"
-      className="absolute bottom-4 left-4 sm:top-4 sm:right-4 sm:bottom-auto sm:left-auto"
-    >
-      {selected?.kind === "tile" && (
-        <TileInfo
-          tile={map.tiles[selected.tile.row][selected.tile.column]}
-          onClose={selection.clear}
-        />
-      )}
-      {selected?.kind === "unit" && unit && (
-        <UnitInfo
-          unit={unit}
-          orderError={selected.orderError}
-          onClose={selection.clear}
-        />
-      )}
-    </div>
+    <DetailsPanel
+      title="Nothing selected"
+      hint="Click a tile or the settler to see its details."
+      onClose={onClose}
+    />
   );
 }
 
 function ClockControls({ engine }: { engine: Engine }) {
-  const { tick, status, speed } = useSyncExternalStore(
+  const { status, speed } = useSyncExternalStore(
     engine.subscribe,
     engine.getSnapshot,
     engine.getSnapshot,
@@ -153,16 +183,13 @@ function ClockControls({ engine }: { engine: Engine }) {
   const isPaused = status === "paused";
 
   return (
-    <>
-      <TimeControls
-        isPaused={isPaused}
-        speed={speed}
-        speeds={SIMULATION_SPEEDS}
-        disabled={!isPaused && status !== "running"}
-        onPausedChange={(paused) => (paused ? engine.pause() : engine.resume())}
-        onSpeedChange={engine.setSpeed}
-      />
-      <span className="min-w-16 tabular-nums">Tick {tick}</span>
-    </>
+    <TimeControls
+      isPaused={isPaused}
+      speed={speed}
+      speeds={SIMULATION_SPEEDS}
+      disabled={!isPaused && status !== "running"}
+      onPausedChange={(paused) => (paused ? engine.pause() : engine.resume())}
+      onSpeedChange={engine.setSpeed}
+    />
   );
 }

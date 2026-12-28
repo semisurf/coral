@@ -1,5 +1,5 @@
 import { DetailsPanel } from "@/components/common/details-panel";
-import { resourceLabels } from "@/components/common/resource-counter";
+import { resourceLabels } from "@/components/common/resource-icon";
 import { NATURE_RESOURCES } from "@/game/config/resources";
 import type { NatureType, TerrainType, Tile } from "@/game/config/starter-map";
 

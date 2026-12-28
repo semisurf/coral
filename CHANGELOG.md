@@ -16,9 +16,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Turborepo and pnpm workspace configuration.
 - Isometric Nature island on the World page, with raised terrain, trees and rocks.
 - Pan, zoom, pause and speed controls.
-- Gathering of wood, stone and food from trees, rocks and bushes, with totals on screen.
+- Gathering of wood, stone and food from trees, rocks and bushes.
 - A Human settler who walks to a chosen tile, around water, cliffs and objects.
-- Tile selection with a hover highlight and a details panel.
+- Tile selection with a hover highlight.
+- Info button for details of the selection, and an inventory of gathered items.
 - Shared interface components in `apps/web/components/common`.
 - Original terrain, nature and marker artwork in `apps/web/public/assets`.
 - Fixed-timestep simulation engine with seeded random numbers.
