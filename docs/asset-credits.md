@@ -1,0 +1,19 @@
+# Asset Credits
+
+All third-party assets must be reviewed for licence compatibility before inclusion. Attribute every third-party asset in this file.
+
+## Asset Sources and Tools
+
+- [Blender](https://www.blender.org/)
+- [Aseprite](https://www.aseprite.org/)
+- [LibreSprite](https://libresprite.github.io/)
+- [Kenney](https://kenney.nl/assets)
+- [OpenGameArt](https://opengameart.org/)
+- [Poly Haven](https://polyhaven.com/)
+- [Audacity](https://www.audacityteam.org/)
+
+## Credits
+
+| Asset | Author | Source | Licence |
+| ----- | ------ | ------ | ------- |
+|       |        |        |         |

@@ -1,0 +1,53 @@
+# World Design
+
+## World Simulation Requirements
+
+- Procedurally generated terrain and environments.
+- Dynamic resources, territories and biomes.
+- Independent simulation clock.
+- Consistent world state.
+- Environmental changes and world events.
+- Entity lifecycle management.
+- World saving and restoration.
+- Reproducible simulation where practical.
+- Persistent server-side simulation in future releases.
+
+## World Rules
+
+- Humans and autonomous agents follow the same gameplay constraints.
+- Every entity has a unique identity, location and state.
+- All world actions must be validated before execution.
+- Resources are finite or regenerate according to environmental conditions.
+- Construction requires sufficient resources, territory and time.
+- Civilisations may cooperate, compete, trade or engage in conflict.
+- Territory ownership changes through defined gameplay mechanics.
+- Agents cannot directly modify internal world state.
+- Agents may only access permitted world information.
+- World events may influence resources, populations and settlements.
+- Simulation logic must remain independent of rendering.
+- World state must be recoverable and consistent.
+
+## World Simulation Technology
+
+| Technology                | Purpose                            |
+| ------------------------- | ---------------------------------- |
+| TypeScript                | Simulation engine                  |
+| Fixed Timestep            | Consistent simulation progression  |
+| Event-Driven Architecture | World events and interactions      |
+| Spatial Indexing          | Efficient entity queries           |
+| Seeded Generation         | Reproducible world generation      |
+| Web Workers               | Background client computation      |
+| Simplex Noise             | Procedural world generation        |
+| A*                        | Entity pathfinding                 |
+| Tiled                     | Map and terrain design             |
+
+## Code Layout
+
+World code lives in `apps/web/game/world/`:
+
+- `terrain/`
+- `generation/`
+- `environment/`
+- `navigation/`
+- `simulation/`
+- `state/`

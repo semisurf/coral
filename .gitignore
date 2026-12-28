@@ -1,1 +1,9 @@
 .idea/
+node_modules/
+.next/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+.env*.local

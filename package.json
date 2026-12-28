@@ -1,0 +1,16 @@
+{
+  "name": "coral",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck"
+  },
+  "devDependencies": {
+    "pnpm": "10.34.10",
+    "prettier": "^3",
+    "turbo": "^2"
+  }
+}
