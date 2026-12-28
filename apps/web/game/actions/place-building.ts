@@ -82,6 +82,7 @@ function planBuilding(
     task: { kind: "build", tile: target },
   };
   return {
+    ...state,
     map,
     stockpiles: { ...state.stockpiles, [owner]: stockpile },
     units: state.units.map((other) => (other === unit ? builder : other)),

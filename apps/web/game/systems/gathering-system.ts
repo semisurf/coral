@@ -38,6 +38,7 @@ function gather(state: WorldSnapshot, unit: Unit, tick: number): WorldSnapshot {
   const isEmpty = amount === 0;
   const stockpile = state.stockpiles[unit.civilisation];
   return {
+    ...state,
     map: replaceTile(state.map, task.tile, {
       object: isEmpty ? undefined : { ...object, amount },
       regrowth: isEmpty

@@ -2,7 +2,14 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowLeft, Backpack, Hammer, Info, RotateCcw } from "lucide-react";
+import {
+  ArrowLeft,
+  Backpack,
+  Bot,
+  Hammer,
+  Info,
+  RotateCcw,
+} from "lucide-react";
 import { BuildMenu } from "@/components/common/build-menu";
 import { DetailsPanel } from "@/components/common/details-panel";
 import { IconButton } from "@/components/common/icon-button";
@@ -20,6 +27,7 @@ import { UnitInfo } from "@/components/common/unit-info";
 import { ZoomControls } from "@/components/common/zoom-controls";
 import { Button } from "@/components/ui/button";
 import type { GameHandle } from "@/game";
+import { setAutoPlay } from "@/game/actions/set-auto-play";
 import { tradeResources } from "@/game/actions/trade-resources";
 import type { BuildingType } from "@/game/config/buildings";
 import { SIMULATION_SPEEDS } from "@/game/config/simulation";
@@ -228,7 +236,7 @@ function SidePanels({
     world.getSnapshot,
     world.getSnapshot,
   );
-  const { map, stockpiles, units } = state;
+  const { map, stockpiles, units, isAutoPlay } = state;
   // Selecting a settler at the market is enough to trade.
   const trader = units.find(
     (unit) =>
@@ -263,6 +271,23 @@ function SidePanels({
   return (
     <>
       <Panel className="ml-auto gap-1" data-keeps-panel-open>
+        <IconButton
+          label={
+            isAutoPlay
+              ? "Auto play is on: your settlers play by themselves"
+              : "Auto play is off: you control your settlers"
+          }
+          tooltipSide="bottom"
+          size="default"
+          className="gap-1.5 px-2.5"
+          variant={isAutoPlay ? "default" : "ghost"}
+          aria-label="Auto play"
+          aria-pressed={isAutoPlay}
+          onClick={() => setAutoPlay(world, !isAutoPlay)}
+        >
+          <Bot />
+          Auto
+        </IconButton>
         <IconButton
           label="Build"
           tooltipSide="bottom"

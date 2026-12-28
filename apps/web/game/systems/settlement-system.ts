@@ -35,6 +35,7 @@ function settle(state: WorldSnapshot, house: TilePosition): WorldSnapshot {
   ).length;
   const resident = createUnit(owner, type, count + 1, tile);
   return {
+    ...state,
     map: replaceTile(map, house, {
       building: { ...building, hasResident: true },
     }),

@@ -31,6 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Hunger for settlers, who eat from the bag and are too weak to work without food.
 - A limit of three houses and one boat for each civilisation.
 - A farm that grows food, and a workshop that makes settlers gather faster.
+- Auto play, a switch that lets your settlers gather, build and sail on their own. It is off in a new world.
 - Four seasons of five minutes each, with their own effects, artwork and weather, shown beside the speed controls.
 - New settlers, who move into finished houses in return for food.
 - Build menu with a house, farm and workshop for land and a boat for sailing on water.

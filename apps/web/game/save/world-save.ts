@@ -77,6 +77,8 @@ export const worldSaveSchema = z.object({
     robots: stockpile,
     hybrids: stockpile,
   }),
+  /** Missing in saves from before auto play. */
+  isAutoPlay: z.boolean().default(false),
   tiles: z.array(savedTile).max(STARTER_MAP.columns * STARTER_MAP.rows),
 });
 export type WorldSave = z.infer<typeof worldSaveSchema>;
@@ -89,7 +91,7 @@ const changingParts = ({ object, regrowth, building }: Tile) => ({
 });
 
 export function createSave(
-  { map, units, stockpiles }: WorldSnapshot,
+  { map, units, stockpiles, isAutoPlay }: WorldSnapshot,
   tick: number,
 ): WorldSave {
   const tiles = map.tiles.flatMap((line, row) =>
@@ -107,6 +109,7 @@ export function createSave(
     tick,
     units: units.map((unit) => ({ ...unit, path: [...unit.path] })),
     stockpiles,
+    isAutoPlay,
     tiles,
   };
 }
@@ -132,7 +135,7 @@ function restoreMap(tiles: WorldSave["tiles"]): TerrainMap {
 export function readSave(value: unknown): SavedWorld | undefined {
   const result = worldSaveSchema.safeParse(value);
   if (!result.success) return undefined;
-  const { units, stockpiles, tiles, tick } = result.data;
+  const { units, stockpiles, isAutoPlay, tiles, tick } = result.data;
 
   const map = restoreMap(tiles);
   const canStand = ({ column, row }: TilePosition) =>
@@ -141,5 +144,7 @@ export function readSave(value: unknown): SavedWorld | undefined {
     new Set(units.map(({ id }) => id)).size === units.length &&
     units.some((unit) => unit.civilisation === PLAYER_CIVILISATION) &&
     units.every(({ tile }) => canStand(tile));
-  return isValid ? { snapshot: { map, units, stockpiles }, tick } : undefined;
+  return isValid
+    ? { snapshot: { map, units, stockpiles, isAutoPlay }, tick }
+    : undefined;
 }

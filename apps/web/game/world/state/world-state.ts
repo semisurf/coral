@@ -9,6 +9,8 @@ export interface WorldSnapshot {
   readonly units: readonly Unit[];
   /** Resources each civilisation has gathered. */
   readonly stockpiles: Readonly<Record<Civilisation, Stockpile>>;
+  /** Whether the player's settlers decide for themselves. */
+  readonly isAutoPlay: boolean;
 }
 
 /**

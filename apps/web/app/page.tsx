@@ -59,7 +59,7 @@ const questions = [
   {
     question: "Where are the AI agents?",
     answer:
-      "Robots live on the eastern island, and humans and robots run the city together. They gather, eat or charge up, and the robots build their own home and boat, all using the same actions as your settler. They follow simple rules for now. Smarter agents with memory and goals are planned.",
+      "Robots live on the eastern island, and humans and robots run the city together. They gather, eat or charge up, and the robots build their own home and boat, all using the same actions as your settler. Switch on Auto and your own settlers play by themselves too. They all follow simple rules for now. Smarter agents with memory and goals are planned.",
   },
   {
     question: "Is my progress saved?",

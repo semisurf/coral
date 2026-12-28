@@ -31,5 +31,6 @@ export function createWorld(
       robots: EMPTY_STOCKPILE,
       hybrids: EMPTY_STOCKPILE,
     },
+    isAutoPlay: false,
   };
 }
