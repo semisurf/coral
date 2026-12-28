@@ -1,8 +1,7 @@
-import { FormField } from "@/components/common/form-field";
-import { PasswordField } from "@/components/common/password-field";
 import { AuthCard } from "@/components/pages/auth/auth-card";
 import { AuthForm } from "@/components/pages/auth/auth-form";
 import { AuthLink } from "@/components/pages/auth/auth-link";
+import { signUp } from "@/lib/auth/actions";
 
 export const metadata = { title: "Create an account" };
 
@@ -18,23 +17,12 @@ export default function SignupPage() {
         </>
       }
     >
-      <AuthForm submitLabel="Create account">
-        <FormField
-          label="Email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-        />
-        <PasswordField
-          label="Password"
-          hint="At least 8 characters."
-          name="password"
-          autoComplete="new-password"
-          minLength={8}
-          required
-        />
-      </AuthForm>
+      <AuthForm
+        action={signUp}
+        submitLabel="Create account"
+        hasEmail
+        password="new"
+      />
     </AuthCard>
   );
 }

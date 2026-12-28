@@ -1,12 +1,18 @@
-import { FormField } from "@/components/common/form-field";
-import { PasswordField } from "@/components/common/password-field";
 import { AuthCard } from "@/components/pages/auth/auth-card";
 import { AuthForm } from "@/components/pages/auth/auth-form";
 import { AuthLink } from "@/components/pages/auth/auth-link";
+import { signIn } from "@/lib/auth/actions";
 
 export const metadata = { title: "Sign in" };
 
-export default function LoginPage() {
+const LINK_FAILED =
+  "That link didn't work. It may have expired or been opened in another browser. If you were confirming your email, try signing in.";
+
+export default async function LoginPage({
+  searchParams,
+}: PageProps<"/auth/login">) {
+  const { error } = await searchParams;
+
   return (
     <AuthCard
       title="Sign in"
@@ -18,20 +24,13 @@ export default function LoginPage() {
         </>
       }
     >
-      <AuthForm submitLabel="Sign in">
-        <FormField
-          label="Email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-        />
-        <PasswordField
-          label="Password"
-          name="password"
-          autoComplete="current-password"
-          required
-        />
+      <AuthForm
+        action={signIn}
+        submitLabel="Sign in"
+        hasEmail
+        password="current"
+        notice={error === "link" ? LINK_FAILED : undefined}
+      >
         <p className="text-sm">
           <AuthLink href="/auth/forgot-password">Forgot password?</AuthLink>
         </p>

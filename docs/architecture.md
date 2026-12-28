@@ -45,6 +45,7 @@
 | shadcn/ui    | UI components            |
 | Zustand      | Client state management  |
 | Zod          | Schema validation        |
+| Supabase     | Optional accounts        |
 | Motion       | Interface animations     |
 | Lucide       | Icons                    |
 
@@ -117,7 +118,6 @@
 | LangGraph      | Advanced agent orchestration      |
 | LiteLLM        | Model gateway                     |
 | MCP            | External agent integration        |
-| Better Auth    | Authentication                    |
 | Docker Compose | Self-hosting                      |
 | OpenTelemetry  | System observability              |
 

@@ -1,7 +1,7 @@
-import { FormField } from "@/components/common/form-field";
 import { AuthCard } from "@/components/pages/auth/auth-card";
 import { AuthForm } from "@/components/pages/auth/auth-form";
 import { AuthLink } from "@/components/pages/auth/auth-link";
+import { requestPasswordReset } from "@/lib/auth/actions";
 
 export const metadata = { title: "Forgot password" };
 
@@ -16,15 +16,11 @@ export default function ForgotPasswordPage() {
         </>
       }
     >
-      <AuthForm submitLabel="Send reset link">
-        <FormField
-          label="Email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-        />
-      </AuthForm>
+      <AuthForm
+        action={requestPasswordReset}
+        submitLabel="Send reset link"
+        hasEmail
+      />
     </AuthCard>
   );
 }

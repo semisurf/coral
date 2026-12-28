@@ -2,6 +2,7 @@
 
 import { useState, type ComponentProps } from "react";
 import { FormField } from "@/components/common/form-field";
+import { Button } from "@/components/ui/button";
 
 /** A password input that can show what was typed. */
 export function PasswordField(
@@ -10,17 +11,16 @@ export function PasswordField(
   const [isVisible, setIsVisible] = useState(false);
 
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-2">
       <FormField {...props} type={isVisible ? "text" : "password"} />
-      <label className="flex w-fit items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={isVisible}
-          onChange={(event) => setIsVisible(event.target.checked)}
-          className="size-4 accent-primary"
-        />
-        Show password
-      </label>
+      <Button
+        type="button"
+        variant="link"
+        className="h-auto justify-self-start p-0"
+        onClick={() => setIsVisible(!isVisible)}
+      >
+        {isVisible ? "Hide password" : "Show password"}
+      </Button>
     </div>
   );
 }

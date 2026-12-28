@@ -22,7 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A city island where humans and robots live together as a hybrid civilisation, with roads, buildings, a charger and a port.
 - A port on each island, the only place to build, board, park or land a boat.
 - A charger for robots, who also build a futuristic home and boat of their own.
-- Sign in, sign up and password pages. They are not connected to accounts yet.
+- Optional accounts with Supabase: sign up, email confirmation, sign in, sign out and password reset.
 - Hunger for settlers, who eat from the bag and are too weak to work without food.
 - A limit of one house and one boat for each civilisation.
 - New settlers, who move into finished houses in return for food.

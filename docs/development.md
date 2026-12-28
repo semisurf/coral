@@ -88,6 +88,7 @@ The initial implementation focuses on a browser-based, local-first simulation. C
 - [Dexie.js](https://dexie.org/)
 - [Colyseus](https://docs.colyseus.io/)
 - [PostgreSQL](https://www.postgresql.org/docs/)
+- [Supabase Auth](https://supabase.com/docs/guides/auth)
 - [Drizzle ORM](https://orm.drizzle.team/)
 - [Redis](https://redis.io/docs/latest/)
 

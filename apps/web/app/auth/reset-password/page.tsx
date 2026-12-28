@@ -1,11 +1,15 @@
-import { PasswordField } from "@/components/common/password-field";
+import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/pages/auth/auth-card";
 import { AuthForm } from "@/components/pages/auth/auth-form";
 import { AuthLink } from "@/components/pages/auth/auth-link";
+import { resetPassword } from "@/lib/auth/actions";
+import { getUser } from "@/lib/auth/get-user";
 
 export const metadata = { title: "Set a new password" };
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage() {
+  if (!(await getUser())) redirect("/auth/forgot-password");
+
   return (
     <AuthCard
       title="Set a new password"
@@ -16,16 +20,11 @@ export default function ResetPasswordPage() {
         </>
       }
     >
-      <AuthForm submitLabel="Save password">
-        <PasswordField
-          label="New password"
-          hint="At least 8 characters."
-          name="password"
-          autoComplete="new-password"
-          minLength={8}
-          required
-        />
-      </AuthForm>
+      <AuthForm
+        action={resetPassword}
+        submitLabel="Save password"
+        password="new"
+      />
     </AuthCard>
   );
 }

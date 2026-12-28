@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { objectKey } from "@/game/config/assets";
 import { parseTerrainMap } from "@/game/config/starter-map";
 import { tileDepth, tileSurface } from "@/game/rendering/isometric";
+import { signOut } from "@/lib/auth/actions";
+import { getUser } from "@/lib/auth/get-user";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata = {
   description:
@@ -93,7 +96,9 @@ export default function Home() {
   );
 }
 
-function Header() {
+async function Header() {
+  const user = await getUser();
+
   return (
     <header className="bg-[#1d5a6e] text-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
@@ -110,12 +115,28 @@ function Header() {
               {label}
             </a>
           ))}
-          <Link
-            href="/auth/login"
-            className="underline-offset-4 hover:underline"
-          >
-            Sign in
-          </Link>
+          {user ? (
+            <form action={signOut} className="flex items-center gap-6">
+              <span className="hidden max-w-48 truncate sm:block">
+                {user.email}
+              </span>
+              <button
+                type="submit"
+                className="cursor-pointer underline-offset-4 hover:underline"
+              >
+                Sign out
+              </button>
+            </form>
+          ) : (
+            isSupabaseConfigured && (
+              <Link
+                href="/auth/login"
+                className="underline-offset-4 hover:underline"
+              >
+                Sign in
+              </Link>
+            )
+          )}
           <Button asChild variant="secondary">
             <Link href="/world">Play</Link>
           </Button>
