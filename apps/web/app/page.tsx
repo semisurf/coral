@@ -64,7 +64,7 @@ const questions = [
   {
     question: "Is my progress saved?",
     answer:
-      "Not yet. The world starts fresh each time you open or reload the page.",
+      "Yes. With an account you can continue your world on any device. Without one, it is kept in the browser you play in.",
   },
   {
     question: "How can I help?",

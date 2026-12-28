@@ -26,6 +26,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Optional accounts with Supabase: sign up, email confirmation, sign in, sign out and password reset.
 - A unique user ID and world ID for every account, shown in the account menu.
 - "Remember me", which keeps people signed in for a month. Without it, they are signed out after a day without a visit.
+- Saved worlds, which continue after a reload: in the account of signed-in players on any device, or else in the browser. A world made before signing in moves to an account that has none yet.
+- "Start again", which replaces the world with a new one.
 - Hunger for settlers, who eat from the bag and are too weak to work without food.
 - A limit of one house and one boat for each civilisation.
 - New settlers, who move into finished houses in return for food.

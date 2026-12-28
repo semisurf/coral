@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowLeft, Backpack, Hammer, Info } from "lucide-react";
+import { ArrowLeft, Backpack, Hammer, Info, RotateCcw } from "lucide-react";
 import { BuildMenu } from "@/components/common/build-menu";
 import { DetailsPanel } from "@/components/common/details-panel";
 import { IconButton } from "@/components/common/icon-button";
@@ -10,11 +10,14 @@ import { Inventory } from "@/components/common/inventory";
 import { OrderError } from "@/components/common/order-error";
 import { Panel } from "@/components/common/panel";
 import { PlacementHint } from "@/components/common/placement-hint";
+import { SaveNotice } from "@/components/common/save-notice";
+import { StartAgainPanel } from "@/components/common/start-again-panel";
 import { TileInfo } from "@/components/common/tile-info";
 import { TimeControls } from "@/components/common/time-controls";
 import { TradePanel } from "@/components/common/trade-panel";
 import { UnitInfo } from "@/components/common/unit-info";
 import { ZoomControls } from "@/components/common/zoom-controls";
+import { Button } from "@/components/ui/button";
 import type { GameHandle } from "@/game";
 import { tradeResources } from "@/game/actions/trade-resources";
 import type { BuildingType } from "@/game/config/buildings";
@@ -24,6 +27,13 @@ import type { Engine } from "@/game/core/engine";
 import type { Selected } from "@/game/input/selection";
 import { isAtMarket } from "@/game/world/navigation/find-path";
 import type { WorldState } from "@/game/world/state/world-state";
+import { startAutosave } from "@/lib/world/autosave";
+import {
+  loadWorld,
+  type LoadedWorld,
+  type SaveResult,
+  type WorldStore,
+} from "@/lib/world/world-store";
 
 const ZOOM_STEP = 1.25;
 
@@ -31,18 +41,51 @@ export function WorldView() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [game, setGame] = useState<GameHandle | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
+  const [loaded, setLoaded] = useState<LoadedWorld | null>(null);
+  const [saveResult, setSaveResult] = useState<SaveResult>("saved");
+  const isElsewhere = saveResult === "conflict";
 
   useEffect(() => {
     let isCancelled = false;
+
+    async function load() {
+      try {
+        const world = await loadWorld();
+        if (!isCancelled) setLoaded(world);
+      } catch (error) {
+        console.error("The world could not be loaded", error);
+        if (!isCancelled) setHasFailed(true);
+      }
+    }
+    void load();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!loaded || loaded.isUnreadable) return;
+    const { store, saved } = loaded;
+    let isCancelled = false;
     let mountedGame: GameHandle | undefined;
+    let stopAutosave: (() => void) | undefined;
 
     async function mountGame() {
       try {
         // Phaser needs browser APIs, so it cannot be imported on the server.
         const { createGame } = await import("@/game");
         if (isCancelled || !containerRef.current) return;
-        mountedGame = createGame(containerRef.current);
-        setGame(mountedGame);
+        const newGame = createGame(containerRef.current, saved);
+        mountedGame = newGame;
+        stopAutosave = startAutosave(newGame, store, (result) => {
+          setSaveResult(result);
+          if (result !== "conflict") return;
+          // Another tab or device plays this world now, so close it here.
+          setGame(null);
+          setLoaded(null);
+        });
+        setGame(newGame);
       } catch (error) {
         console.error("The game could not start", error);
         if (!isCancelled) setHasFailed(true);
@@ -52,9 +95,17 @@ export function WorldView() {
 
     return () => {
       isCancelled = true;
+      stopAutosave?.();
       mountedGame?.destroy();
     };
-  }, []);
+  }, [loaded]);
+
+  function startAgain() {
+    if (!loaded) return;
+    setGame(null);
+    setSaveResult("saved");
+    setLoaded({ store: loaded.store, isUnreadable: false });
+  }
 
   return (
     <main className="relative h-dvh overflow-hidden">
@@ -73,12 +124,39 @@ export function WorldView() {
             </Link>
           </IconButton>
           {game && <ClockControls engine={game.engine} />}
-          {!game && !hasFailed && <p role="status">Loading world…</p>}
+          {!game && !hasFailed && !isElsewhere && !loaded?.isUnreadable && (
+            <p role="status">Loading world…</p>
+          )}
+          {isElsewhere && (
+            <>
+              <p role="alert">This world was opened somewhere else.</p>
+              <Button size="sm" onClick={() => window.location.reload()}>
+                Continue here
+              </Button>
+            </>
+          )}
+          {loaded?.isUnreadable && (
+            <>
+              <p role="alert">
+                This version of Coral can&apos;t open your world.
+              </p>
+              <Button size="sm" onClick={startAgain}>
+                Start a new world
+              </Button>
+            </>
+          )}
           {hasFailed && (
             <p role="alert">The world could not start. Reload to try again.</p>
           )}
         </Panel>
-        {game && <SidePanels game={game} />}
+        {game && loaded && (
+          <SidePanels
+            game={game}
+            place={loaded.store.place}
+            saveResult={saveResult}
+            onStartAgain={startAgain}
+          />
+        )}
       </div>
       <ZoomControls
         className="absolute right-4 bottom-4"
@@ -93,12 +171,25 @@ export function WorldView() {
   );
 }
 
-/** Build, info and inventory buttons, with the panels they open. */
-function SidePanels({ game }: { game: GameHandle }) {
+interface SidePanelsProps {
+  game: GameHandle;
+  place: WorldStore["place"];
+  saveResult: SaveResult;
+  onStartAgain: () => void;
+}
+
+/** Build, info, inventory and start again buttons, with the panels they open. */
+function SidePanels({
+  game,
+  place,
+  saveResult,
+  onStartAgain,
+}: SidePanelsProps) {
   const { selection, world } = game;
   const [isBuildOpen, setIsBuildOpen] = useState(false);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [isInventoryOpen, setIsInventoryOpen] = useState(false);
+  const [isStartAgainOpen, setIsStartAgainOpen] = useState(false);
   const selected = useSyncExternalStore(
     selection.subscribe,
     selection.getSnapshot,
@@ -167,8 +258,27 @@ function SidePanels({ game }: { game: GameHandle }) {
         >
           <Backpack />
         </IconButton>
+        <IconButton
+          label="Start again"
+          tooltipSide="bottom"
+          variant={isStartAgainOpen ? "default" : "ghost"}
+          aria-expanded={isStartAgainOpen}
+          onClick={() => setIsStartAgainOpen(!isStartAgainOpen)}
+        >
+          <RotateCcw />
+        </IconButton>
       </Panel>
       <div className="flex basis-full flex-col items-end gap-2">
+        {(saveResult === "failed" || saveResult === "signed-out") && (
+          <SaveNotice problem={saveResult} />
+        )}
+        {isStartAgainOpen && (
+          <StartAgainPanel
+            place={place}
+            onStartAgain={onStartAgain}
+            onClose={() => setIsStartAgainOpen(false)}
+          />
+        )}
         {selected?.kind === "placement" && (
           <PlacementHint
             building={selected.building}

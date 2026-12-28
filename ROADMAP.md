@@ -43,7 +43,7 @@ Coral is in early development. Phases describe the planned order of work and may
 ## Phase 5: Civilisation Simulation
 
 - [ ] Dynamic economy
-- [ ] Trading
+- [x] Trading
 - [ ] Combat
 - [ ] Diplomacy
 - [ ] Alliances
@@ -52,9 +52,9 @@ Coral is in early development. Phases describe the planned order of work and may
 
 ## Phase 6: Persistence
 
-- [ ] Local world persistence
-- [ ] World snapshots
-- [ ] Save and restore
+- [x] Local world persistence
+- [x] World snapshots
+- [x] Save and restore
 - [ ] Simulation recovery
 - [ ] Persistent server-side simulation
 

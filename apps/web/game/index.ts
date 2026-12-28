@@ -6,6 +6,7 @@ import { STARTER_MAP } from "./config/starter-map";
 import { STARTING_UNITS } from "./config/units";
 import { Engine } from "./core/engine";
 import { Selection } from "./input/selection";
+import { createSave, type SavedWorld, type WorldSave } from "./save/world-save";
 import { BootScene } from "./scenes/boot";
 import { PreloadScene } from "./scenes/preload";
 import { WorldScene } from "./scenes/world";
@@ -16,6 +17,7 @@ import { createHungerSystem } from "./systems/hunger-system";
 import { createMovementSystem } from "./systems/movement-system";
 import { createRegrowthSystem } from "./systems/regrowth-system";
 import { createSettlementSystem } from "./systems/settlement-system";
+import { createWorld } from "./world/state/create-world";
 import { WorldState } from "./world/state/world-state";
 
 export interface GameHandle {
@@ -24,14 +26,29 @@ export interface GameHandle {
   readonly selection: Selection;
   /** Multiplies the zoom, keeping the middle of the view in place. */
   zoomBy(factor: number): void;
+  /** The world as it is now, to continue later. */
+  createSave(): WorldSave;
   destroy(): void;
 }
 
-/** Starts the game inside an element. Browser only: load it dynamically. */
-export function createGame(parent: HTMLElement): GameHandle {
-  const world = new WorldState(STARTER_MAP, STARTING_UNITS);
+/**
+ * Starts the game inside an element, in a saved world or a new one. Browser
+ * only: load it dynamically.
+ */
+export function createGame(
+  parent: HTMLElement,
+  saved?: SavedWorld,
+): GameHandle {
+  const world = new WorldState(
+    saved?.snapshot ?? createWorld(STARTER_MAP, STARTING_UNITS),
+  );
   const engine = new Engine({
     ...SIMULATION_CONFIG,
+    // Another seed than at the start, so chance does not repeat itself.
+    ...(saved && {
+      seed: `${SIMULATION_CONFIG.seed}-${saved.tick}`,
+      tick: saved.tick,
+    }),
     systems: [
       createCivilisationAgent(world),
       createMovementSystem(world),
@@ -58,6 +75,8 @@ export function createGame(parent: HTMLElement): GameHandle {
     world,
     selection,
     zoomBy: (factor) => worldScene.zoomBy(factor),
+    createSave: () =>
+      createSave(world.getSnapshot(), engine.getSnapshot().tick),
     destroy() {
       engine.stop();
       game.destroy(true);

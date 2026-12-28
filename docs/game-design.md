@@ -171,7 +171,7 @@ A civilisation's type is separate from who controls it. A human player or an aut
 ### Phase 5: Civilisation Simulation
 
 - [ ] Dynamic economy
-- [ ] Trading
+- [x] Trading
 - [ ] Combat
 - [ ] Diplomacy
 - [ ] Alliances
@@ -180,9 +180,9 @@ A civilisation's type is separate from who controls it. A human player or an aut
 
 ### Phase 6: Persistence
 
-- [ ] Local world persistence
-- [ ] World snapshots
-- [ ] Save and restore
+- [x] Local world persistence
+- [x] World snapshots
+- [x] Save and restore
 - [ ] Simulation recovery
 - [ ] Persistent server-side simulation
 

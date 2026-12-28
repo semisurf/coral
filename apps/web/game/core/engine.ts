@@ -17,6 +17,8 @@ export interface System {
 
 export interface EngineOptions extends ClockOptions {
   seed: string;
+  /** Last tick that was processed before, for a world that continues. */
+  tick?: number;
   /** Systems run in this order on every tick. */
   systems?: readonly System[];
 }
@@ -29,11 +31,21 @@ export class Engine {
   private readonly listeners = new Set<() => void>();
   private snapshot: SimulationSnapshot;
 
-  constructor({ seed, systems = [], ...clockOptions }: EngineOptions) {
+  constructor({
+    seed,
+    tick = 0,
+    systems = [],
+    ...clockOptions
+  }: EngineOptions) {
     this.clock = new Clock(clockOptions);
     this.random = createRandom(seed);
     this.systems = systems;
-    this.snapshot = { tick: 0, elapsedMs: 0, status: "idle", speed: 1 };
+    this.snapshot = {
+      tick,
+      elapsedMs: tick * this.clock.stepMs,
+      status: "idle",
+      speed: 1,
+    };
   }
 
   start = (): void => this.applyAction("start");

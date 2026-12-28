@@ -45,7 +45,7 @@
 | shadcn/ui    | UI components            |
 | Zustand      | Client state management  |
 | Zod          | Schema validation        |
-| Supabase     | Optional accounts        |
+| Supabase     | Optional accounts, saves |
 | Motion       | Interface animations     |
 | Lucide       | Icons                    |
 
@@ -84,10 +84,9 @@
 
 ### Persistence
 
-| Technology | Purpose                 |
-| ---------- | ----------------------- |
-| IndexedDB  | Local world persistence |
-| Dexie.js   | IndexedDB management    |
+| Technology  | Purpose                 |
+| ----------- | ----------------------- |
+| Web Storage | Local world persistence |
 
 ### Development
 
