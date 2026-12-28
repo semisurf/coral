@@ -23,6 +23,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A port on each island, the only place to build, board, park or land a boat.
 - A charger for robots, who also build a futuristic home and boat of their own.
 - Optional accounts with Supabase: sign up, email confirmation, sign in, sign out and password reset.
+- A unique user ID and world ID for every account, shown in the account menu.
+- "Remember me", which keeps people signed in for a month. Without it, they are signed out after a day without a visit.
 - Hunger for settlers, who eat from the bag and are too weak to work without food.
 - A limit of one house and one boat for each civilisation.
 - New settlers, who move into finished houses in return for food.

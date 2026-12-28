@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
+import { AccountMenu } from "@/components/common/account-menu";
 import { Button } from "@/components/ui/button";
 import { objectKey } from "@/game/config/assets";
 import { parseTerrainMap } from "@/game/config/starter-map";
 import { tileDepth, tileSurface } from "@/game/rendering/isometric";
-import { signOut } from "@/lib/auth/actions";
 import { getUser } from "@/lib/auth/get-user";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -116,17 +116,7 @@ async function Header() {
             </a>
           ))}
           {user ? (
-            <form action={signOut} className="flex items-center gap-6">
-              <span className="hidden max-w-48 truncate sm:block">
-                {user.email}
-              </span>
-              <button
-                type="submit"
-                className="cursor-pointer underline-offset-4 hover:underline"
-              >
-                Sign out
-              </button>
-            </form>
+            <AccountMenu {...user} />
           ) : (
             isSupabaseConfigured && (
               <Link

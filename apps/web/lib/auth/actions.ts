@@ -1,6 +1,7 @@
 "use server";
 
 import type { AuthError } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { AuthFormState } from "@/lib/auth/form-state";
@@ -10,6 +11,8 @@ import {
   signInSchema,
   signUpSchema,
 } from "@/lib/auth/schemas";
+import { PROFILE_COOKIE, SESSION_COOKIE } from "@/lib/auth/session";
+import { startSession } from "@/lib/auth/start-session";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -48,12 +51,19 @@ function readForm<Values>(
 ): { values: Values } | { state: AuthFormState } {
   const typedEmail = formData.get("email");
   const email = typeof typedEmail === "string" ? typedEmail : undefined;
-  if (!isSupabaseConfigured) return { state: { email, error: NOT_CONFIGURED } };
+  const isRemembered = formData.get("remember") === "on";
+  if (!isSupabaseConfigured) {
+    return { state: { email, isRemembered, error: NOT_CONFIGURED } };
+  }
 
   const result = schema.safeParse(Object.fromEntries(formData));
   if (result.success) return { values: result.data };
   return {
-    state: { email, fieldErrors: z.flattenError(result.error).fieldErrors },
+    state: {
+      email,
+      isRemembered,
+      fieldErrors: z.flattenError(result.error).fieldErrors,
+    },
   };
 }
 
@@ -65,8 +75,14 @@ export async function signIn(
   if ("state" in form) return form.state;
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(form.values);
-  if (error) return { email: form.values.email, error: describeError(error) };
+  const { email, password, remember } = form.values;
+  const isRemembered = remember === "on";
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+  if (error) return { email, isRemembered, error: describeError(error) };
+  await startSession(supabase, data.user, isRemembered);
   redirect("/");
 }
 
@@ -89,7 +105,10 @@ export async function signUp(
     return { email, error: describeError(error) };
   }
   // There is a session already when the project doesn't ask to confirm emails.
-  if (data.session) redirect("/");
+  if (data.session) {
+    await startSession(supabase, data.session.user);
+    redirect("/");
+  }
   return {
     message: `Check ${email} for a link to confirm your account. Open it in this browser.`,
   };
@@ -135,6 +154,9 @@ export async function signOut(): Promise<void> {
     const supabase = await createClient();
     // Only this browser. Other devices stay signed in.
     await supabase.auth.signOut({ scope: "local" });
+    const cookieStore = await cookies();
+    cookieStore.delete(SESSION_COOKIE);
+    cookieStore.delete(PROFILE_COOKIE);
   }
   redirect("/");
 }

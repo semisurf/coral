@@ -1,5 +1,39 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  checkSession,
+  cookieOptions,
+  createSession,
+  PROFILE_COOKIE,
+  SESSION_COOKIE,
+} from "@/lib/auth/session";
+import { limitCookie } from "@/lib/supabase/limit-cookie";
+
+/** Stops shared caches from storing a response that sets cookies. */
+const PRIVATE = "private, no-store";
+
+/** Removes every cookie of the session, also when Supabase can't be reached. */
+function endSession(request: NextRequest): NextResponse {
+  const names = request.cookies
+    .getAll()
+    .map(({ name }) => name)
+    .filter(
+      (name) =>
+        /^sb-.+-auth-token(\.\d+)?$/.test(name) ||
+        name === SESSION_COOKIE ||
+        name === PROFILE_COOKIE,
+    );
+  names.forEach((name) => request.cookies.delete(name));
+  const response = NextResponse.next({ request });
+  // A form that is sent may be a new sign-in, which sets these cookies itself.
+  if (request.method === "GET") {
+    names.forEach((name) =>
+      response.cookies.set(name, "", { path: "/", maxAge: 0 }),
+    );
+  }
+  response.headers.set("Cache-Control", PRIVATE);
+  return response;
+}
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -24,7 +58,7 @@ export async function updateSession(request: NextRequest) {
             request,
           });
           cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options),
+            supabaseResponse.cookies.set(name, value, limitCookie(options)),
           );
           // Stops shared caches from storing a response that holds a session.
           Object.entries(headers).forEach(([name, value]) =>
@@ -42,7 +76,32 @@ export async function updateSession(request: NextRequest) {
   // IMPORTANT: If you remove getClaims() and you use server-side rendering
   // with the Supabase client, your users may be randomly logged out.
   // Signed-out visitors are not redirected, because Coral works without an account.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  if (data) {
+    const session = checkSession(request.cookies.get(SESSION_COOKIE)?.value);
+    if (session === "ended") {
+      await supabase.auth.signOut({ scope: "local" });
+      return endSession(request);
+    }
+    if (session === "renew" && request.method === "GET") {
+      const { value, maxAge } = createSession(false);
+      supabaseResponse.cookies.set(
+        SESSION_COOKIE,
+        value,
+        cookieOptions(maxAge),
+      );
+      const profile = request.cookies.get(PROFILE_COOKIE);
+      if (profile) {
+        supabaseResponse.cookies.set(
+          PROFILE_COOKIE,
+          profile.value,
+          cookieOptions(maxAge),
+        );
+      }
+      supabaseResponse.headers.set("Cache-Control", PRIVATE);
+    }
+  }
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is.
   // If you're creating a new response object with NextResponse.next() make sure to:

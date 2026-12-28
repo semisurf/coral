@@ -1,6 +1,8 @@
+import type { User } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { emailLinkSchema } from "@/lib/auth/schemas";
+import { startSession } from "@/lib/auth/start-session";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,19 +17,21 @@ export async function GET(request: NextRequest) {
   if (!isSupabaseConfigured || !link.success)
     redirect("/auth/login?error=link");
 
-  const { auth } = await createClient();
+  const supabase = await createClient();
+  const { auth } = supabase;
   let isRecovery: boolean;
-  let hasFailed: boolean;
+  let user: User | null;
   if ("code" in link.data) {
-    const { data, error } = await auth.exchangeCodeForSession(link.data.code);
+    const { data } = await auth.exchangeCodeForSession(link.data.code);
     isRecovery = "redirectType" in data && data.redirectType === "recovery";
-    hasFailed = error !== null;
+    user = data.user;
   } else {
-    const { error } = await auth.verifyOtp(link.data);
+    const { data } = await auth.verifyOtp(link.data);
     isRecovery = link.data.type === "recovery";
-    hasFailed = error !== null;
+    user = data.user;
   }
 
-  if (hasFailed) redirect("/auth/login?error=link");
+  if (!user) redirect("/auth/login?error=link");
+  await startSession(supabase, user);
   redirect(isRecovery ? "/auth/reset-password" : "/");
 }

@@ -18,6 +18,8 @@ const newPassword = z
 export const signInSchema = z.object({
   email,
   password: z.string().min(1, "Enter your password."),
+  /** Browsers only send a checkbox when it is ticked. */
+  remember: z.literal("on").optional(),
 });
 export const signUpSchema = z.object({ email, password: newPassword });
 export const forgotPasswordSchema = z.object({ email });

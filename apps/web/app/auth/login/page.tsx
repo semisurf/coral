@@ -28,6 +28,7 @@ export default async function LoginPage({
         action={signIn}
         submitLabel="Sign in"
         hasEmail
+        hasRememberMe
         password="current"
         notice={error === "link" ? LINK_FAILED : undefined}
       >

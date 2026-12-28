@@ -11,6 +11,7 @@ interface AuthFormProps {
   action: AuthAction;
   submitLabel: string;
   hasEmail?: boolean;
+  hasRememberMe?: boolean;
   /** Which password to ask for, if any. */
   password?: "current" | "new";
   /** Shown above the form until it is sent. */
@@ -23,6 +24,7 @@ export function AuthForm({
   action,
   submitLabel,
   hasEmail = false,
+  hasRememberMe = false,
   password,
   notice,
   children,
@@ -65,6 +67,19 @@ export function AuthForm({
           error={state.fieldErrors?.password?.[0]}
           required
         />
+      )}
+      {hasRememberMe && (
+        <label className="flex w-fit items-center gap-2 text-sm">
+          <input
+            // Forms reset after they are sent, so this starts again from the state.
+            key={String(state.isRemembered)}
+            type="checkbox"
+            name="remember"
+            defaultChecked={state.isRemembered}
+            className="size-4 accent-primary"
+          />
+          Remember me for a month
+        </label>
       )}
       {children}
       <Button type="submit" size="lg" disabled={isPending}>

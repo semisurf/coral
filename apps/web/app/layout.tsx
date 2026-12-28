@@ -1,3 +1,4 @@
+import { SessionRefresh } from "@/components/common/session-refresh";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
@@ -12,6 +13,7 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
+        <SessionRefresh />
       </body>
     </html>
   );
