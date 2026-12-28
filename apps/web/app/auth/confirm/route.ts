@@ -7,7 +7,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Where the links in emails lead. Supabase's own email templates bring a code,
+ * Where the password reset link leads. Supabase's own email templates bring a code,
  * and templates that link straight to this route bring a token hash.
  */
 export async function GET(request: NextRequest) {
@@ -32,6 +32,11 @@ export async function GET(request: NextRequest) {
   }
 
   if (!user) redirect("/auth/login?error=link");
+  if (!isRecovery) {
+    // The email is confirmed now. People sign in themselves after that.
+    await auth.signOut({ scope: "local" });
+    redirect("/auth/login?confirmed=1");
+  }
   await startSession(supabase, user);
-  redirect(isRecovery ? "/auth/reset-password" : "/");
+  redirect("/auth/reset-password");
 }

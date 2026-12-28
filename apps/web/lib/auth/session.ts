@@ -1,3 +1,5 @@
+import { getAppUrl } from "@/lib/app-url";
+
 /**
  * How long people stay signed in. The session cookie holds when that ends:
  * a month after signing in with "Remember me", or else a day after the last
@@ -18,7 +20,7 @@ export const cookieOptions = (maxAge: number) => ({
   path: "/",
   httpOnly: true,
   sameSite: "lax" as const,
-  secure: process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://") ?? false,
+  secure: getAppUrl().startsWith("https://"),
   maxAge,
 });
 

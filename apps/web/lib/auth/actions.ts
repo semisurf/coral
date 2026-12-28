@@ -4,6 +4,7 @@ import type { AuthError } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { getAppUrl } from "@/lib/app-url";
 import type { AuthFormState } from "@/lib/auth/form-state";
 import {
   forgotPasswordSchema,
@@ -38,10 +39,9 @@ function describeError({ code }: AuthError): string {
   );
 }
 
-/** Where links in emails lead. Not read from the request, which can be faked. */
-function confirmUrl(): string {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  return new URL("/auth/confirm", appUrl).href;
+/** Where a link in an email leads. Not read from the request, which can be faked. */
+function emailLinkUrl(path: "/auth/login" | "/auth/confirm"): string {
+  return new URL(path, getAppUrl()).href;
 }
 
 /** Checks a form. Gives the values, or what to show when they are not valid. */
@@ -83,7 +83,7 @@ export async function signIn(
   });
   if (error) return { email, isRemembered, error: describeError(error) };
   await startSession(supabase, data.user, isRemembered);
-  redirect("/");
+  redirect("/world");
 }
 
 export async function signUp(
@@ -98,7 +98,7 @@ export async function signUp(
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: confirmUrl() },
+    options: { emailRedirectTo: emailLinkUrl("/auth/login") },
   });
   // Which emails have an account stays private, so this gets the usual message.
   if (error && error.code !== "user_already_exists") {
@@ -107,10 +107,10 @@ export async function signUp(
   // There is a session already when the project doesn't ask to confirm emails.
   if (data.session) {
     await startSession(supabase, data.session.user);
-    redirect("/");
+    redirect("/world");
   }
   return {
-    message: `Check ${email} for a link to confirm your account. Open it in this browser.`,
+    message: `Check ${email} for a link to confirm your account. Then sign in to open your world.`,
   };
 }
 
@@ -124,7 +124,7 @@ export async function requestPasswordReset(
   const { email } = form.values;
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: confirmUrl(),
+    redirectTo: emailLinkUrl("/auth/confirm"),
   });
   // Some errors only happen for emails with an account, so none are shown.
   if (error) console.error("Password reset email failed:", error.code);
@@ -146,7 +146,7 @@ export async function resetPassword(
     return { error: "Your link has expired. Ask for a new one." };
   }
   if (error) return { error: describeError(error) };
-  redirect("/");
+  redirect("/world");
 }
 
 export async function signOut(): Promise<void> {

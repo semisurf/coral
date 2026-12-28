@@ -78,7 +78,7 @@ export function AuthForm({
             defaultChecked={state.isRemembered}
             className="size-4 accent-primary"
           />
-          Remember me for a month
+          Remember me
         </label>
       )}
       {children}

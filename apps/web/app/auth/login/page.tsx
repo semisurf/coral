@@ -6,17 +6,23 @@ import { signIn } from "@/lib/auth/actions";
 export const metadata = { title: "Sign in" };
 
 const LINK_FAILED =
-  "That link didn't work. It may have expired or been opened in another browser. If you were confirming your email, try signing in.";
+  "That link didn't work. It may have expired, been used already or been opened in another browser. Try signing in, or ask for a new link.";
 
 export default async function LoginPage({
   searchParams,
 }: PageProps<"/auth/login">) {
-  const { error } = await searchParams;
+  // Supabase adds a code when it sends people here from a confirmation email.
+  const { code, confirmed, error } = await searchParams;
+  const isConfirmed = Boolean(code ?? confirmed);
 
   return (
     <AuthCard
       title="Sign in"
-      description="Welcome back to Coral."
+      description={
+        isConfirmed
+          ? "Your email is confirmed. Sign in to open your world."
+          : "Welcome back to Coral."
+      }
       footer={
         <>
           New to Coral?{" "}
@@ -30,7 +36,7 @@ export default async function LoginPage({
         hasEmail
         hasRememberMe
         password="current"
-        notice={error === "link" ? LINK_FAILED : undefined}
+        notice={error ? LINK_FAILED : undefined}
       >
         <p className="text-sm">
           <AuthLink href="/auth/forgot-password">Forgot password?</AuthLink>
