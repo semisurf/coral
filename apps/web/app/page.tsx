@@ -25,8 +25,8 @@ const navLinks = [
 const steps = [
   {
     title: "Pick your settler",
-    text: "Click the settler, then click any tile. They find their own way around water, trees and cliffs.",
-    image: "/assets/units/settler.svg",
+    text: "Click a settler, then click any tile. They find their own way around water, trees and cliffs.",
+    image: "/assets/units/humans-settler-1.svg",
   },
   {
     title: "Gather resources",
@@ -54,7 +54,7 @@ const questions = [
   {
     question: "What can I do in the game today?",
     answer:
-      "You start with one settler on a green island. You can gather wood, stone and food, build up to three houses that each bring a settler, add a farm and a workshop, and sail a boat to two more islands: one where robots live, and a city that humans and robots share, with a market to trade in. The seasons change every five minutes. Settlers get hungry, most of all in winter, so keep some food in the bag.",
+      "You start with two settlers and a dog on a green island. You can gather wood, stone and food, build up to three houses that each bring a settler, add a farm, a workshop and a dog house, and sail a boat to two more islands: one where robots live, and a city that humans and robots share, with a market to trade in. The seasons change every five minutes. Settlers get hungry, most of all in winter, so keep some food in the bag.",
   },
   {
     question: "Where are the AI agents?",
@@ -220,12 +220,12 @@ const artworkSizes: Readonly<
   "nature/rock-large": [44, 38, 4],
   "buildings/house": [56, 60, 14],
   "buildings/boat": [60, 44, 14],
-  "units/settler": [24, 38, 4],
+  "units/humans-settler-1": [24, 38, 4],
 };
 
 const islandExtras: Readonly<Record<string, string | undefined>> = {
   "4,5": "buildings/house",
-  "6,6": "units/settler",
+  "6,6": "units/humans-settler-1",
   "5,8": "buildings/boat",
 };
 
@@ -285,7 +285,8 @@ function HowItWorks() {
         How it works
       </h2>
       <p className="mt-3 max-w-xl text-lg text-muted-foreground">
-        You start with one settler and an empty bag. The rest is up to you.
+        You start with two settlers, a dog and an empty bag. The rest is up to
+        you.
       </p>
       <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map(({ title, text, image }, index) => (
@@ -317,7 +318,7 @@ function CallToAction() {
       <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-6 py-16 md:flex-row md:items-center">
         <div>
           <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-            Your settler is waiting on the island
+            Your settlers are waiting on the island
           </h2>
           <p className="mt-3 text-lg text-white/85">
             It opens in your browser, ready to play.

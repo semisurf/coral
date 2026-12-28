@@ -25,6 +25,7 @@ export class UnitBars {
   update({ map, units }: WorldSnapshot, tickProgress: number): void {
     this.graphics.clear();
     for (const unit of units) {
+      if (unit.type === "dog") continue;
       const { x, y } = placeUnit(unit, map, tickProgress).ground;
       this.drawBar(
         x,

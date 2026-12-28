@@ -7,6 +7,7 @@ const hints: Record<BuildingType, string> = {
   house: "Click empty land to place the house.",
   farm: "Click empty land to place the farm.",
   workshop: "Click empty land to place the workshop.",
+  "dog-house": "Click empty land to place the dog house.",
   boat: "Click the water beside a port to place the boat.",
 };
 

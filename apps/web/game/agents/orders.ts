@@ -24,9 +24,13 @@ export function findTiles(
     );
 }
 
-export function pickNearby({ tile }: Unit, random: Random): TilePosition {
-  const offset = () => random.integer(-STROLL_DISTANCE, STROLL_DISTANCE);
-  return { column: tile.column + offset(), row: tile.row + offset() };
+export function pickNearby(
+  { column, row }: TilePosition,
+  random: Random,
+  distance = STROLL_DISTANCE,
+): TilePosition {
+  const offset = () => random.integer(-distance, distance);
+  return { column: column + offset(), row: row + offset() };
 }
 
 /** Goes on with a site that nobody is working on any more. */
@@ -49,7 +53,7 @@ function isBuilder({ civilisation, task }: Unit, actor: Unit): boolean {
 
 /** Takes a short walk when there is nothing to do. */
 export function stroll(world: WorldState, actor: Unit, random: Random): void {
-  const target = pickNearby(actor, random);
+  const target = pickNearby(actor.tile, random);
   const ground = world.getSnapshot().map.tiles[target.row]?.[target.column];
   // Strolls stay on land and leave the port free for boats.
   if (!ground || ground.terrain === "water" || isDock(ground)) return;

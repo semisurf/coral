@@ -14,7 +14,7 @@ export type Civilisation = "humans" | "robots" | "hybrids";
 
 export interface Unit {
   readonly id: string;
-  readonly type: "settler" | "robot";
+  readonly type: "settler" | "robot" | "dog";
   readonly civilisation: Civilisation;
   /**
    * Tile the unit is on, or is leaving while it moves. A unit on water is
@@ -27,7 +27,7 @@ export interface Unit {
   readonly stepTicks: number;
   /**
    * How well fed a settler or how charged a robot is, from 0 to MAX_NEED. At 0
-   * a unit is too weak to work.
+   * a unit is too weak to work. Dogs need nothing and stay full.
    */
   readonly satiety: number;
   /** Work to do once the path is finished. */

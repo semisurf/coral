@@ -19,6 +19,11 @@ export function isSameTile(a: TilePosition, b: TilePosition): boolean {
   return a.column === b.column && a.row === b.row;
 }
 
+/** Tiles between two tiles, counted along both axes. */
+export function getDistance(a: TilePosition, b: TilePosition): number {
+  return Math.abs(a.column - b.column) + Math.abs(a.row - b.row);
+}
+
 export function isWater(map: TerrainMap, tile: TilePosition): boolean {
   return map.tiles[tile.row][tile.column].terrain === "water";
 }
@@ -34,11 +39,10 @@ function isWithinReach(
   a: TilePosition,
   b: TilePosition,
 ): boolean {
-  const distance = Math.abs(a.column - b.column) + Math.abs(a.row - b.row);
   const climb = Math.abs(
     map.tiles[a.row][a.column].height - map.tiles[b.row][b.column].height,
   );
-  return distance === 1 && climb <= MAX_CLIMB;
+  return getDistance(a, b) === 1 && climb <= MAX_CLIMB;
 }
 
 /**

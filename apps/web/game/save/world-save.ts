@@ -7,9 +7,19 @@ import {
   type TerrainMap,
   type Tile,
 } from "../config/starter-map";
-import { MAX_NEED, PLAYER_CIVILISATION, TICKS_PER_TILE } from "../config/units";
+import {
+  MAX_NEED,
+  PLAYER_CIVILISATION,
+  STARTING_UNITS,
+  TICKS_PER_TILE,
+} from "../config/units";
 import type { TilePosition } from "../types/position";
-import { isOccupied } from "../world/navigation/find-path";
+import type { Unit } from "../types/unit";
+import {
+  getDistance,
+  isOccupied,
+  isWater,
+} from "../world/navigation/find-path";
 import type { WorldSnapshot } from "../world/state/world-state";
 
 /** Raise this when older saves can no longer be read as they are. */
@@ -48,7 +58,7 @@ const savedTile = position.extend({
 
 const savedUnit = z.object({
   id: z.string().min(1).max(64),
-  type: z.enum(["settler", "robot"]),
+  type: z.enum(["settler", "robot", "dog"]),
   civilisation,
   tile: position,
   path: z.array(position).max(STARTER_MAP.columns * STARTER_MAP.rows),
@@ -131,6 +141,30 @@ function restoreMap(tiles: WorldSave["tiles"]): TerrainMap {
   return { ...STARTER_MAP, tiles: lines };
 }
 
+/**
+ * Adds the starting units that a save from before them lacks, near where they
+ * start. Units are never removed, so a missing one has to be new.
+ */
+function addNewcomers(map: TerrainMap, units: readonly Unit[]): Unit[] {
+  const all = [...units];
+  for (const newcomer of STARTING_UNITS) {
+    if (all.some(({ id }) => id === newcomer.id)) continue;
+    const [tile] = map.tiles
+      .flatMap((line, row) => line.map((_, column) => ({ column, row })))
+      .filter(
+        (position) =>
+          !isWater(map, position) &&
+          !isOccupied(map.tiles[position.row][position.column]) &&
+          !all.some((unit) => getDistance(unit.tile, position) === 0),
+      )
+      .sort(
+        (a, b) => getDistance(a, newcomer.tile) - getDistance(b, newcomer.tile),
+      );
+    if (tile) all.push({ ...newcomer, tile });
+  }
+  return all;
+}
+
 /** Reads a saved world. Gives undefined if it can't be continued. */
 export function readSave(value: unknown): SavedWorld | undefined {
   const result = worldSaveSchema.safeParse(value);
@@ -145,6 +179,14 @@ export function readSave(value: unknown): SavedWorld | undefined {
     units.some((unit) => unit.civilisation === PLAYER_CIVILISATION) &&
     units.every(({ tile }) => canStand(tile));
   return isValid
-    ? { snapshot: { map, units, stockpiles, isAutoPlay }, tick }
+    ? {
+        snapshot: {
+          map,
+          units: addNewcomers(map, units),
+          stockpiles,
+          isAutoPlay,
+        },
+        tick,
+      }
     : undefined;
 }

@@ -37,8 +37,23 @@ export const MEAL_SATIETY = 20;
 /** Satiety a robot gains in each tick at a charger. */
 export const CHARGE_PER_TICK = 1;
 
-/** The player gives orders to these units only. */
+/** The civilisation of the player. */
 export const PLAYER_CIVILISATION = "humans" satisfies Civilisation;
+
+/** Whether the player can give a unit orders. Dogs do as they like. */
+export const takesOrders = ({
+  type,
+  civilisation,
+}: Pick<Unit, "type" | "civilisation">) =>
+  civilisation === PLAYER_CIVILISATION && type !== "dog";
+
+/** The number at the end of a unit's ID, which gives it its own look. */
+export const getUnitNumber = ({ id }: Pick<Unit, "id">) =>
+  Number(/\d+$/.exec(id)?.[0] ?? 1);
+
+/** Settlers are men and women in turn. */
+export const isWoman = (unit: Pick<Unit, "id" | "type">) =>
+  unit.type === "settler" && getUnitNumber(unit) % 2 === 0;
 
 /** A new unit, standing still and needing nothing. */
 export function createUnit(
@@ -60,11 +75,18 @@ export function createUnit(
 
 export const STARTING_UNITS: readonly Unit[] = [
   createUnit("humans", "settler", 1, { column: 8, row: 28 }),
+  createUnit("humans", "settler", 2, { column: 10, row: 28 }),
+  createUnit("humans", "dog", 1, { column: 9, row: 29 }),
   createUnit("robots", "robot", 1, { column: 28, row: 22 }),
   createUnit("robots", "robot", 2, { column: 25, row: 26 }),
   createUnit("robots", "robot", 3, { column: 31, row: 29 }),
+  createUnit("robots", "dog", 1, { column: 24, row: 23 }),
   createUnit("hybrids", "settler", 1, { column: 20, row: 5 }),
   createUnit("hybrids", "settler", 2, { column: 22, row: 9 }),
+  createUnit("hybrids", "settler", 3, { column: 18, row: 5 }),
+  createUnit("hybrids", "settler", 4, { column: 25, row: 9 }),
   createUnit("hybrids", "robot", 1, { column: 24, row: 5 }),
   createUnit("hybrids", "robot", 2, { column: 18, row: 9 }),
+  createUnit("hybrids", "robot", 3, { column: 22, row: 5 }),
+  createUnit("hybrids", "robot", 4, { column: 20, row: 9 }),
 ];

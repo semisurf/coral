@@ -8,12 +8,17 @@ import {
   type ResourceType,
 } from "../config/resources";
 import type { TerrainMap } from "../config/starter-map";
-import { PLAYER_CIVILISATION, STARTING_UNITS } from "../config/units";
+import {
+  PLAYER_CIVILISATION,
+  STARTING_UNITS,
+  takesOrders,
+} from "../config/units";
 import type { Random } from "../core/random";
 import type { TilePosition } from "../types/position";
 import type { Unit } from "../types/unit";
 import {
   findUnitPath,
+  getDistance,
   isBerth,
   isOccupied,
   isWater,
@@ -28,6 +33,7 @@ type Amounts = Readonly<Partial<Record<ResourceType, number>>>;
 const BUILDING_ORDER: readonly BuildingType[] = [
   "farm",
   "house",
+  "dog-house",
   "boat",
   "workshop",
 ];
@@ -45,9 +51,6 @@ const HOME_DISTANCE = 3;
 const HOME = STARTING_UNITS.find(
   ({ civilisation }) => civilisation === PLAYER_CIVILISATION,
 )?.tile;
-
-const getDistance = (a: TilePosition, b: TilePosition) =>
-  Math.abs(a.column - b.column) + Math.abs(a.row - b.row);
 
 const byDistance =
   ({ tile }: Unit) =>
@@ -189,9 +192,7 @@ export function decideForSettler(
     return;
   }
 
-  const settlers = state.units.filter(
-    ({ civilisation }) => civilisation === actor.civilisation,
-  ).length;
+  const settlers = state.units.filter(takesOrders).length;
   const isHungry =
     findMissing(world, { food: FOOD_NEEDED * settlers }).length > 0;
   if (isHungry && gather(world, actor, "food")) return;

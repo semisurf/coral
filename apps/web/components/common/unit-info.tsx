@@ -1,11 +1,12 @@
 import { DetailsPanel } from "@/components/common/details-panel";
 import { NeedMeter } from "@/components/common/need-meter";
-import { PLAYER_CIVILISATION } from "@/game/config/units";
+import { isWoman, takesOrders } from "@/game/config/units";
 import type { Unit, UnitTask } from "@/game/types/unit";
 
 const typeLabels: Record<Unit["type"], string> = {
   settler: "Settler",
   robot: "Robot",
+  dog: "Dog",
 };
 const civilisationLabels: Record<Unit["civilisation"], string> = {
   humans: "Humans",
@@ -42,27 +43,47 @@ interface UnitInfoProps {
 /** Details of the selected unit. */
 export function UnitInfo({ unit, number, isAfloat, onClose }: UnitInfoProps) {
   const isRobot = unit.type === "robot";
-  const isCitizen = !isRobot && unit.civilisation === "hybrids";
+  const isDog = unit.type === "dog";
+  const isRobotDog = isDog && unit.civilisation === "robots";
+  const isSettler = unit.type === "settler";
+  const isCitizen = isSettler && unit.civilisation === "hybrids";
   return (
     <DetailsPanel
-      title={`${isCitizen ? "Citizen" : typeLabels[unit.type]} ${number}`}
+      title={
+        isDog
+          ? isRobotDog
+            ? "Robot dog"
+            : "Dog"
+          : `${isCitizen ? "Citizen" : typeLabels[unit.type]} ${number}`
+      }
       details={[
         ["Civilisation", civilisationLabels[unit.civilisation]],
+        ...(isSettler
+          ? [["Gender", isWoman(unit) ? "Female" : "Male"] as const]
+          : []),
         ["Status", getStatus(unit, isAfloat)],
-        [
-          isRobot ? "Charge" : "Hunger",
-          <NeedMeter
-            key="satiety"
-            label={isRobot ? "Charge" : "Hunger, where 0 is starving"}
-            value={unit.satiety}
-            className={isRobot ? "bg-[#1fa3a8]" : "bg-[#e39a2d]"}
-          />,
-        ],
+        ...(isDog
+          ? []
+          : [
+              [
+                isRobot ? "Charge" : "Hunger",
+                <NeedMeter
+                  key="satiety"
+                  label={isRobot ? "Charge" : "Hunger, where 0 is starving"}
+                  value={unit.satiety}
+                  className={isRobot ? "bg-[#1fa3a8]" : "bg-[#e39a2d]"}
+                />,
+              ] as const,
+            ]),
       ]}
       hint={
-        unit.civilisation !== PLAYER_CIVILISATION
-          ? "They look after themselves and don't take orders."
-          : "Click a tile to go there, or something on it to gather."
+        isDog
+          ? isRobotDog
+            ? "Follows the robots around. It doesn't take orders."
+            : "Follows your settlers, or stays around its dog house. It doesn't take orders."
+          : takesOrders(unit)
+            ? "Click a tile to go there, or something on it to gather."
+            : "They look after themselves and don't take orders."
       }
       onClose={onClose}
     />

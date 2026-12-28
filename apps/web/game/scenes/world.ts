@@ -8,7 +8,7 @@ import type { ActionResult } from "../actions/action-result";
 import { CameraController } from "../camera/camera-controller";
 import { isFinished } from "../config/buildings";
 import { getSeason, type Season } from "../config/seasons";
-import { PLAYER_CIVILISATION } from "../config/units";
+import { PLAYER_CIVILISATION, takesOrders } from "../config/units";
 import type { Engine } from "../core/engine";
 import { createKeyboardInput } from "../input/keyboard-input";
 import { bindPointerInput } from "../input/pointer-input";
@@ -192,7 +192,7 @@ export class WorldScene extends Phaser.Scene {
 
     // Units are small, so be generous, but not when that could block an order.
     const orderedUnitId =
-      selected?.kind === "unit" && this.isPlayerUnit(selected.unitId)
+      selected?.kind === "unit" && this.canOrder(selected.unitId)
         ? selected.unitId
         : undefined;
     const margin = orderedUnitId ? 0 : UNIT_CLICK_MARGIN;
@@ -213,8 +213,9 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
-  private isPlayerUnit(unitId: string): boolean {
-    return this.world.getUnit(unitId)?.civilisation === PLAYER_CIVILISATION;
+  private canOrder(unitId: string): boolean {
+    const unit = this.world.getUnit(unitId);
+    return unit !== undefined && takesOrders(unit);
   }
 
   /** The view starts at the player's first unit. */

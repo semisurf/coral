@@ -6,7 +6,7 @@
 - **Future:** A futuristic world featuring advanced cities, robotics, automation, industrial infrastructure and technological evolution.
 - **Space:** An interplanetary world featuring planets, moons, asteroids and space stations, focused on exploration, colonisation and extraterrestrial resources.
 
-The first playable map holds a Nature island, a Future island to the east, and a city island to the north that humans and robots share. They share one world. Each island has one port, and boats can only be built, boarded, parked and landed there. The city has a market that swaps metal and energy for food, wood or stone at fixed rates. Each civilisation can have up to three houses and one boat. Humans can also build a farm, which grows food, and a workshop, which makes gathering faster. The player controls the settlers of the Nature island, or switches on auto play to let them decide for themselves.
+The first playable map holds a Nature island, a Future island to the east, and a city island to the north that humans and robots share. They share one world. Each island has one port, and boats can only be built, boarded, parked and landed there. The city has a market that swaps metal and energy for food, wood or stone at fixed rates. Each civilisation can have up to three houses and one boat. Humans can also build a farm, which grows food, a workshop, which makes gathering faster, and a house for their dog. The player controls the settlers of the Nature island, or switches on auto play to let them decide for themselves.
 
 ## Seasons
 

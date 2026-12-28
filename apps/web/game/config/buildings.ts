@@ -1,7 +1,13 @@
 import type { Civilisation } from "../types/unit";
 import type { ResourceType } from "./resources";
 
-export const BUILDING_TYPES = ["house", "farm", "workshop", "boat"] as const;
+export const BUILDING_TYPES = [
+  "house",
+  "farm",
+  "workshop",
+  "dog-house",
+  "boat",
+] as const;
 export type BuildingType = (typeof BUILDING_TYPES)[number];
 
 type Cost = Readonly<Partial<Record<ResourceType, number>>>;
@@ -38,6 +44,12 @@ export const BUILDINGS: Readonly<Record<BuildingType, BuildingConfig>> = {
   workshop: {
     cost: { humans: { wood: 10, metal: 6, energy: 4 } },
     ticks: 80,
+    site: "land",
+    limit: 1,
+  },
+  "dog-house": {
+    cost: { humans: { wood: 10 } },
+    ticks: 40,
     site: "land",
     limit: 1,
   },

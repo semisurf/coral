@@ -43,6 +43,7 @@ function planBuilding(
 ): WorldSnapshot | ActionError {
   const unit = state.units.find(({ id }) => id === unitId);
   if (!unit) return "unknown-unit";
+  if (unit.type === "dog") return "cannot-work";
   const tile = state.map.tiles[target.row]?.[target.column];
   if (!tile) return "off-map";
 

@@ -25,6 +25,7 @@ function stopIfWeak(unit: Unit, { map }: WorldSnapshot): Unit {
 
 /** Advances one unit's hunger or charge by a tick. */
 function live(state: WorldSnapshot, unit: Unit, tick: number): WorldSnapshot {
+  if (unit.type === "dog") return state;
   let { satiety } = unit;
   const stockpile = state.stockpiles[unit.civilisation];
   let { food } = stockpile;

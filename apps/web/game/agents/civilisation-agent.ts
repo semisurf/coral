@@ -11,7 +11,7 @@ import {
   RESOURCE_TYPES,
   type ResourceType,
 } from "../config/resources";
-import { PLAYER_CIVILISATION } from "../config/units";
+import { takesOrders } from "../config/units";
 import type { System } from "../core/engine";
 import type { Random } from "../core/random";
 import type { TilePosition } from "../types/position";
@@ -19,6 +19,7 @@ import type { Civilisation, Unit } from "../types/unit";
 import { isBerth } from "../world/navigation/find-path";
 import { countBuildings } from "../world/state/count-buildings";
 import type { WorldState } from "../world/state/world-state";
+import { decideForDog } from "./dog-agent";
 import { findTiles, pickNearby, resumeBuilding, stroll } from "./orders";
 import { decideForSettler } from "./settler-agent";
 
@@ -31,7 +32,7 @@ const RESERVES: Readonly<
   Partial<Record<Civilisation, Partial<Record<ResourceType, number>>>>
 > = {
   robots: { energy: 10 },
-  hybrids: { food: 10 },
+  hybrids: { food: 30 },
 };
 
 function pick(
@@ -66,7 +67,7 @@ function build(
           ),
           random,
         )
-      : pickNearby(actor, random);
+      : pickNearby(actor.tile, random);
   return site !== undefined && placeBuilding(world, actor.id, type, site).ok;
 }
 
@@ -110,18 +111,23 @@ function decide(world: WorldState, actor: Unit, random: Random): void {
 
 /**
  * Decides what idle units do next. The player's settlers are left alone unless
- * auto play is on. All act through the same checked actions as the player.
+ * auto play is on, but dogs always decide for themselves. All act through the same checked actions as the player.
  */
 export function createCivilisationAgent(world: WorldState): System {
   return {
     name: "civilisation-agent",
     update({ random }) {
-      for (const { id, type, civilisation } of world.getSnapshot().units) {
+      for (const { id, type } of world.getSnapshot().units) {
         const actor = world.getUnit(id);
-        const isPlayers = civilisation === PLAYER_CIVILISATION;
-        if (!actor || (isPlayers && !world.getSnapshot().isAutoPlay)) continue;
+        if (!actor) continue;
+        const isPlayers = takesOrders(actor);
+        if (isPlayers && !world.getSnapshot().isAutoPlay) continue;
         if (actor.path.length > 0 || actor.task) continue;
         if (random.integer(1, REST_TICKS) > 1) continue;
+        if (type === "dog") {
+          decideForDog(world, actor, random);
+          continue;
+        }
         if (isPlayers) {
           decideForSettler(world, actor, random);
           continue;

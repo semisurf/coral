@@ -25,6 +25,7 @@ export const buildingLabels: Record<BuildingType, string> = {
   house: "House",
   farm: "Farm",
   workshop: "Workshop",
+  "dog-house": "Dog house",
   boat: "Boat",
 };
 
@@ -32,6 +33,7 @@ const descriptions: Record<BuildingType, string> = {
   house: `Brings a settler for ${RESIDENT_COST} food`,
   farm: `Grows food every ${HARVEST_SECONDS} seconds, not in winter`,
   workshop: "Makes your settlers gather faster",
+  "dog-house": "A home for your dog to stay around",
   boat: "Built at a port, sails to other islands",
 };
 
@@ -45,7 +47,7 @@ interface BuildMenuProps {
 export function BuildMenu({ state, onChoose, onClose }: BuildMenuProps) {
   return (
     <ClosablePanel title="Build" onClose={onClose} className="w-72">
-      <ul className="flex flex-col gap-2">
+      <ul className="flex max-h-[calc(100dvh-13rem)] flex-col gap-2 overflow-y-auto">
         {BUILDING_TYPES.map((building) => {
           const { cost, limit } = BUILDINGS[building];
           const price = cost[PLAYER_CIVILISATION];
@@ -67,7 +69,7 @@ export function BuildMenu({ state, onChoose, onClose }: BuildMenuProps) {
             <li key={building}>
               <Button
                 variant="outline"
-                className="h-auto w-full justify-start gap-3 p-2"
+                className="h-auto w-full justify-start gap-3 p-2 text-left whitespace-normal"
                 disabled={
                   isAtLimit || costs.some(({ needed, owned }) => owned < needed)
                 }

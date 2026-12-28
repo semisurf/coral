@@ -76,6 +76,8 @@ function getEffect({
       return ["Grows", `Food every ${HARVEST_SECONDS} s`];
     case "workshop":
       return ["Effect", "Faster gathering"];
+    case "dog-house":
+      return ["Home of", "Your dog"];
     default:
       return undefined;
   }

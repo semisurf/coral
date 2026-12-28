@@ -13,6 +13,7 @@ export function gatherResource(
   const state = world.getSnapshot();
   const unit = world.getUnit(unitId);
   if (!unit) return { ok: false, error: "unknown-unit" };
+  if (unit.type === "dog") return { ok: false, error: "cannot-work" };
 
   const tile = state.map.tiles[target.row]?.[target.column];
   if (!tile) return { ok: false, error: "off-map" };

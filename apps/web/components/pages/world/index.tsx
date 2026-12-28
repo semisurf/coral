@@ -31,7 +31,7 @@ import { setAutoPlay } from "@/game/actions/set-auto-play";
 import { tradeResources } from "@/game/actions/trade-resources";
 import type { BuildingType } from "@/game/config/buildings";
 import { SIMULATION_SPEEDS } from "@/game/config/simulation";
-import { PLAYER_CIVILISATION } from "@/game/config/units";
+import { PLAYER_CIVILISATION, takesOrders } from "@/game/config/units";
 import type { Engine } from "@/game/core/engine";
 import type { Selected } from "@/game/input/selection";
 import { isAtMarket } from "@/game/world/navigation/find-path";
@@ -242,7 +242,7 @@ function SidePanels({
     (unit) =>
       selected?.kind === "unit" &&
       unit.id === selected.unitId &&
-      unit.civilisation === PLAYER_CIVILISATION &&
+      takesOrders(unit) &&
       isAtMarket(map, unit),
   );
   const orderError =
@@ -254,9 +254,7 @@ function SidePanels({
 
   function startPlacement(building: BuildingType) {
     // Without a selected unit, an idle one does the work if there is one.
-    const own = units.filter(
-      ({ civilisation }) => civilisation === PLAYER_CIVILISATION,
-    );
+    const own = units.filter(takesOrders);
     const builder =
       own.find(
         ({ id }) => selected?.kind !== "tile" && id === selected?.unitId,

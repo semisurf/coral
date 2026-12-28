@@ -2,6 +2,7 @@ import type { Civilisation, Unit } from "../types/unit";
 import { BUILDING_TYPES, BUILDINGS, type BuildingType } from "./buildings";
 import { SEASONS, type Season } from "./seasons";
 import type { ObjectType, StructureType, TerrainType } from "./starter-map";
+import { getUnitNumber } from "./units";
 
 const terrainTypes: readonly TerrainType[] = [
   "water",
@@ -23,6 +24,7 @@ const markerTypes: readonly MarkerType[] = [
   "tile-selected",
   "move-target",
 ];
+const civilisations: readonly Civilisation[] = ["humans", "robots", "hybrids"];
 const builders: readonly Civilisation[] = ["humans", "robots"];
 const structureArtwork: Readonly<Record<StructureType, string>> = {
   charger: "future/charger",
@@ -65,6 +67,7 @@ const seasonalArtwork: Readonly<Partial<Record<string, readonly Season[]>>> = {
   "buildings/house": ["winter"],
   "buildings/farm": ["winter"],
   "buildings/workshop": ["winter"],
+  "buildings/dog-house": ["winter"],
 };
 
 type WeatherType = "rain" | "leaf" | "snowflake";
@@ -79,11 +82,21 @@ export const regrowthKey = (object: ObjectType) => objectArtwork[object].spent;
 export const markerKey = (marker: MarkerType) => `markers/${marker}`;
 export const structureKey = (structure: StructureType) =>
   structureArtwork[structure];
-export const unitKey = ({
-  type,
-  civilisation,
-}: Pick<Unit, "type" | "civilisation">) =>
-  `units/${civilisation === "hybrids" ? "hybrid-" : ""}${type}`;
+/** How many different looks there are, so that everyone has their own. */
+const unitLooks: Readonly<
+  Record<Civilisation, Readonly<Partial<Record<Unit["type"], number>>>>
+> = {
+  humans: { settler: 5, dog: 1 },
+  robots: { robot: 6, dog: 1 },
+  hybrids: { settler: 4, robot: 4 },
+};
+const lookKey = (civilisation: Civilisation, type: string, look: number) =>
+  `units/${civilisation}-${type}-${look}`;
+export const unitKey = (unit: Pick<Unit, "id" | "type" | "civilisation">) => {
+  const looks = unitLooks[unit.civilisation][unit.type] ?? 1;
+  const look = ((getUnitNumber(unit) - 1) % looks) + 1;
+  return lookKey(unit.civilisation, unit.type, look);
+};
 export const buildingKey = (
   building: BuildingType,
   owner: Civilisation,
@@ -104,10 +117,13 @@ export const ASSET_KEYS: readonly string[] = [
     Object.values(objectArtwork).flatMap(({ full, spent }) => [full, spent]),
   ),
   ...markerTypes.map(markerKey),
-  unitKey({ type: "settler", civilisation: "humans" }),
-  unitKey({ type: "robot", civilisation: "robots" }),
-  unitKey({ type: "settler", civilisation: "hybrids" }),
-  unitKey({ type: "robot", civilisation: "hybrids" }),
+  ...civilisations.flatMap((civilisation) =>
+    Object.entries(unitLooks[civilisation]).flatMap(([type, looks]) =>
+      Array.from({ length: looks }, (_, index) =>
+        lookKey(civilisation, type, index + 1),
+      ),
+    ),
+  ),
   ...Object.values(structureArtwork),
   ...weatherTypes.map(weatherKey),
   ...Object.keys(seasonalArtwork).flatMap((key) =>
