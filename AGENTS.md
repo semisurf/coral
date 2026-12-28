@@ -4,7 +4,7 @@ Instructions for AI coding agents working on Coral. Humans should read [CONTRIBU
 
 ## Project
 
-Coral is an open-source, AI-native, open-world strategy game for the web. Humans and autonomous agents share one world and follow the same rules. The project is in early development, and most folders under `apps/web/game/` are placeholders.
+Coral is an open-source, AI-native, open-world strategy game for the web. Humans and autonomous agents share one world and follow the same rules. The project is in early development, and `apps/web/game/` holds only the systems built so far.
 
 Read `README.md` and `docs/architecture.md` before you make structural changes. More Junie-specific guidance is in `.junie/guidelines.md`.
 
@@ -37,7 +37,7 @@ Run lint, typecheck and tests before you finish a task.
 - Routine agent behaviour must not require language model calls. External AI providers stay optional.
 - Use strict TypeScript. Use kebab-case for files and directories, PascalCase for components and types, camelCase for functions and variables.
 - Make small, targeted changes. Do not add dependencies, abstractions or features that were not asked for.
-- Create directories when a feature needs them. Remove `.gitkeep` once a folder has files.
+- Create directories when a feature needs them. Do not add empty placeholder files or folders.
 - Do not rename or move files without a technical reason.
 - Add tests for simulation and gameplay rules you change.
 

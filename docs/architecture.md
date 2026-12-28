@@ -123,6 +123,8 @@
 
 ## Repository Structure
 
+This is the planned layout. Folders are created when a feature needs them, so some do not exist yet.
+
 ```text
 coral/
 ├── .github/
