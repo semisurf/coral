@@ -2,28 +2,31 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { FastForward, Pause, Play } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Panel } from "@/components/common/panel";
+import { TimeControls } from "@/components/common/time-controls";
+import { ZoomControls } from "@/components/common/zoom-controls";
+import type { GameHandle } from "@/game";
 import { SIMULATION_SPEEDS } from "@/game/config/simulation";
 import type { Engine } from "@/game/core/engine";
 
+const ZOOM_STEP = 1.25;
+
 export function WorldView() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [engine, setEngine] = useState<Engine | null>(null);
+  const [game, setGame] = useState<GameHandle | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
 
   useEffect(() => {
     let isCancelled = false;
-    let destroyGame: (() => void) | undefined;
+    let mountedGame: GameHandle | undefined;
 
     async function mountGame() {
       try {
         // Phaser needs browser APIs, so it cannot be imported on the server.
         const { createGame } = await import("@/game");
         if (isCancelled || !containerRef.current) return;
-        const game = createGame(containerRef.current);
-        destroyGame = game.destroy;
-        setEngine(game.engine);
+        mountedGame = createGame(containerRef.current);
+        setGame(mountedGame);
       } catch (error) {
         console.error("The game could not start", error);
         if (!isCancelled) setHasFailed(true);
@@ -33,7 +36,7 @@ export function WorldView() {
 
     return () => {
       isCancelled = true;
-      destroyGame?.();
+      mountedGame?.destroy();
     };
   }, []);
 
@@ -46,19 +49,25 @@ export function WorldView() {
         aria-label="Isometric island map"
         className="absolute inset-0 touch-none"
       />
-      <div className="absolute top-4 left-4 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3 text-sm text-card-foreground shadow-sm">
-        <Link className="underline" href="/">
+      <Panel className="absolute top-4 left-4 gap-3">
+        <Link className="px-2 underline" href="/">
           Back to Coral
         </Link>
-        {engine && <ClockControls engine={engine} />}
-        {!engine && !hasFailed && <p role="status">Loading world…</p>}
+        {game && <ClockControls engine={game.engine} />}
+        {!game && !hasFailed && <p role="status">Loading world…</p>}
         {hasFailed && (
           <p role="alert">The world could not start. Reload to try again.</p>
         )}
-      </div>
-      <p className="pointer-events-none absolute bottom-4 left-4 rounded-md bg-card px-3 py-1.5 text-xs text-muted-foreground">
+      </Panel>
+      <ZoomControls
+        className="absolute right-4 bottom-4"
+        disabled={!game}
+        onZoomIn={() => game?.zoomBy(ZOOM_STEP)}
+        onZoomOut={() => game?.zoomBy(1 / ZOOM_STEP)}
+      />
+      <Panel className="pointer-events-none absolute bottom-4 left-4 hidden px-3 text-xs text-muted-foreground sm:flex">
         Drag, arrow keys or WASD to move. Scroll or + and − to zoom.
-      </p>
+      </Panel>
     </main>
   );
 }
@@ -70,28 +79,18 @@ function ClockControls({ engine }: { engine: Engine }) {
     engine.getSnapshot,
   );
   const isPaused = status === "paused";
-  const canToggle = isPaused || status === "running";
-
-  function cycleSpeed() {
-    const index = SIMULATION_SPEEDS.findIndex((option) => option === speed);
-    engine.setSpeed(SIMULATION_SPEEDS[(index + 1) % SIMULATION_SPEEDS.length]);
-  }
 
   return (
     <>
-      <span className="min-w-20 tabular-nums">Tick {tick}</span>
-      <Button
-        size="sm"
-        disabled={!canToggle}
-        onClick={isPaused ? engine.resume : engine.pause}
-      >
-        {isPaused ? <Play /> : <Pause />}
-        {isPaused ? "Resume" : "Pause"}
-      </Button>
-      <Button size="sm" variant="secondary" onClick={cycleSpeed}>
-        <FastForward />
-        Speed {speed}×
-      </Button>
+      <TimeControls
+        isPaused={isPaused}
+        speed={speed}
+        speeds={SIMULATION_SPEEDS}
+        disabled={!isPaused && status !== "running"}
+        onPausedChange={(paused) => (paused ? engine.pause() : engine.resume())}
+        onSpeedChange={engine.setSpeed}
+      />
+      <span className="min-w-16 tabular-nums">Tick {tick}</span>
     </>
   );
 }

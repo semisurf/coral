@@ -9,6 +9,7 @@ import { renderTerrain } from "../rendering/terrain-renderer";
 
 /** Connects the engine to rendering, camera and input. */
 export class WorldScene extends Phaser.Scene {
+  private cameraController?: CameraController;
   private updateKeyboard?: (deltaMs: number) => void;
 
   constructor(
@@ -26,6 +27,7 @@ export class WorldScene extends Phaser.Scene {
       mapCenter(this.map),
       (point) => clampToMap(point, this.map),
     );
+    this.cameraController = camera;
     bindPointerInput(this.input, camera);
     if (this.input.keyboard) {
       this.updateKeyboard = createKeyboardInput(this.input.keyboard, camera);
@@ -37,6 +39,11 @@ export class WorldScene extends Phaser.Scene {
     });
 
     this.engine.start();
+  }
+
+  /** Does nothing until the scene has been created. */
+  zoomBy(factor: number): void {
+    this.cameraController?.zoomBy(factor);
   }
 
   update(_time: number, deltaMs: number): void {

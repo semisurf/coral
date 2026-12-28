@@ -1,13 +1,5 @@
-import Link from "next/link";
+import { PlaceholderPage } from "@/components/common/placeholder-page";
 
 export default function SettingsPage() {
-  return (
-    <main className="mx-auto max-w-xl space-y-4 p-8">
-      <Link className="underline" href="/">
-        Back to Coral
-      </Link>
-      <h1 className="text-3xl font-bold">Settings</h1>
-      <p>This section is under development.</p>
-    </main>
-  );
+  return <PlaceholderPage title="Settings" />;
 }
