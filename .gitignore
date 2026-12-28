@@ -1,9 +1,41 @@
+# IDE (Rider/WebStorm). .junie is tracked on purpose.
 .idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Dependencies
 node_modules/
+.pnpm-store/
+
+# Build output
 .next/
 .turbo/
+out/
+dist/
+build/
 *.tsbuildinfo
 next-env.d.ts
+
+# Testing
+coverage/
 playwright-report/
 test-results/
-.env*.local
+blob-report/
+
+# Environment (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+*.pem
+.vercel/
