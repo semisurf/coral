@@ -43,7 +43,7 @@ export function BuildMenu({ state, onChoose, onClose }: BuildMenuProps) {
           const costs = RESOURCE_TYPES.flatMap((resource) => {
             const needed = cost[resource];
             return needed
-              ? [{ resource, needed, owned: state.stockpile[resource] }]
+              ? [{ resource, needed, owned: state.stockpiles.humans[resource] }]
               : [];
           });
           return (

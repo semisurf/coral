@@ -11,7 +11,8 @@ const errorMessages: Record<ActionError, string> = {
   "cannot-afford": "There aren't enough resources.",
   "nothing-to-build": "There is nothing to build there.",
   occupied: "Something is in the way there.",
-  unreachable: "There is no way to get there.",
+  unreachable:
+    "There is no way to walk there. To cross water, click the water first to board a boat.",
   "off-map": "That is outside the map.",
   "unknown-unit": "This unit no longer exists.",
   "nothing-to-gather": "There is nothing to gather there.",

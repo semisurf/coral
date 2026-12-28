@@ -17,6 +17,7 @@ import { ZoomControls } from "@/components/common/zoom-controls";
 import type { GameHandle } from "@/game";
 import type { BuildingType } from "@/game/config/buildings";
 import { SIMULATION_SPEEDS } from "@/game/config/simulation";
+import { PLAYER_CIVILISATION } from "@/game/config/units";
 import type { Engine } from "@/game/core/engine";
 import type { Selected } from "@/game/input/selection";
 import type { WorldState } from "@/game/world/state/world-state";
@@ -105,20 +106,24 @@ function SidePanels({ game }: { game: GameHandle }) {
     world.getSnapshot,
     world.getSnapshot,
   );
-  const { stockpile, units } = state;
+  const { stockpiles, units } = state;
   const orderError =
     selected && selected.kind !== "tile" ? selected.orderError : undefined;
 
   function startPlacement(building: BuildingType) {
     // Without a selected unit, an idle one does the work if there is one.
-    const idle = units.find(({ path, task }) => path.length === 0 && !task);
-    const unitId =
-      selected && selected.kind !== "tile"
-        ? selected.unitId
-        : (idle ?? units[0])?.id;
-    if (!unitId) return;
+    const own = units.filter(
+      ({ civilisation }) => civilisation === PLAYER_CIVILISATION,
+    );
+    const builder =
+      own.find(
+        ({ id }) => selected?.kind !== "tile" && id === selected?.unitId,
+      ) ??
+      own.find(({ path, task }) => path.length === 0 && !task) ??
+      own[0];
+    if (!builder) return;
     setIsBuildOpen(false);
-    selection.select({ kind: "placement", unitId, building });
+    selection.select({ kind: "placement", unitId: builder.id, building });
   }
 
   return (
@@ -171,7 +176,7 @@ function SidePanels({ game }: { game: GameHandle }) {
         )}
         {isInventoryOpen && (
           <Inventory
-            items={stockpile}
+            items={stockpiles.humans}
             onClose={() => setIsInventoryOpen(false)}
           />
         )}
@@ -210,7 +215,9 @@ function SelectionInfo({ selected, world, onClose }: SelectionInfoProps) {
     return (
       <UnitInfo
         unit={unit}
-        number={units.indexOf(unit) + 1}
+        number={
+          units.filter(({ type }) => type === unit.type).indexOf(unit) + 1
+        }
         isAfloat={isAfloat}
         onClose={onClose}
       />

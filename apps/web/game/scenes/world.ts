@@ -6,11 +6,12 @@ import { canPlaceBuilding, placeBuilding } from "../actions/place-building";
 import type { ActionResult } from "../actions/action-result";
 import { CameraController } from "../camera/camera-controller";
 import { isFinished } from "../config/buildings";
+import { PLAYER_CIVILISATION } from "../config/units";
 import type { Engine } from "../core/engine";
 import { createKeyboardInput } from "../input/keyboard-input";
 import { bindPointerInput } from "../input/pointer-input";
 import type { Selection } from "../input/selection";
-import { clampToMap, mapCenter } from "../rendering/isometric";
+import { clampToMap, tileToWorld } from "../rendering/isometric";
 import { ObjectRenderer } from "../rendering/object-renderer";
 import { PlacementPreview } from "../rendering/placement-preview";
 import { renderTerrain } from "../rendering/terrain-renderer";
@@ -66,7 +67,7 @@ export class WorldScene extends Phaser.Scene {
 
     const camera = new CameraController(
       this.cameras.main,
-      mapCenter(map),
+      tileToWorld(this.findPlayerTile()),
       (point) => clampToMap(point, map),
     );
     this.cameraController = camera;
@@ -182,22 +183,38 @@ export class WorldScene extends Phaser.Scene {
     }
 
     // Units are small, so be generous, but not when that could block an order.
-    const margin = selected?.kind === "unit" ? 0 : UNIT_CLICK_MARGIN;
+    const orderedUnitId =
+      selected?.kind === "unit" && this.isPlayerUnit(selected.unitId)
+        ? selected.unitId
+        : undefined;
+    const margin = orderedUnitId ? 0 : UNIT_CLICK_MARGIN;
     const unitId = this.unitRenderer?.unitAt(point, margin);
     if (unitId) return this.selection.select({ kind: "unit", unitId });
 
     const tile = this.tileAt(point);
     if (!tile) return this.selection.clear();
 
-    if (selected?.kind !== "unit") {
+    if (!orderedUnitId) {
       return this.selection.select({ kind: "tile", tile });
     }
-    const result = this.giveOrder(selected.unitId, tile);
+    const result = this.giveOrder(orderedUnitId, tile);
     this.selection.select({
       kind: "unit",
-      unitId: selected.unitId,
+      unitId: orderedUnitId,
       orderError: result.ok ? undefined : result.error,
     });
+  }
+
+  private isPlayerUnit(unitId: string): boolean {
+    return this.world.getUnit(unitId)?.civilisation === PLAYER_CIVILISATION;
+  }
+
+  /** The view starts at the player's first unit. */
+  private findPlayerTile(): TilePosition {
+    const unit = this.world
+      .getSnapshot()
+      .units.find(({ civilisation }) => civilisation === PLAYER_CIVILISATION);
+    return unit?.tile ?? { column: 0, row: 0 };
   }
 
   /** The order depends on what is on the tile. */

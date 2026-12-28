@@ -55,7 +55,7 @@ function planBuilding(
   });
   const path = findPathBeside({ ...state, map }, unit, target);
   if (!path) return site === "water" ? "no-shore" : "unreachable";
-  const stockpile = pay(state.stockpile, type);
+  const stockpile = pay(state.stockpiles[unit.civilisation], type);
   if (!stockpile) return "cannot-afford";
 
   const builder: Unit = {
@@ -65,7 +65,7 @@ function planBuilding(
   };
   return {
     map,
-    stockpile,
+    stockpiles: { ...state.stockpiles, [unit.civilisation]: stockpile },
     units: state.units.map((other) => (other === unit ? builder : other)),
   };
 }

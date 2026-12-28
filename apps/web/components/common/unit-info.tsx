@@ -2,9 +2,13 @@ import { DetailsPanel } from "@/components/common/details-panel";
 import { NeedMeter } from "@/components/common/need-meter";
 import type { Unit } from "@/game/types/unit";
 
-const typeLabels: Record<Unit["type"], string> = { settler: "Settler" };
+const typeLabels: Record<Unit["type"], string> = {
+  settler: "Settler",
+  robot: "Robot",
+};
 const civilisationLabels: Record<Unit["civilisation"], string> = {
   humans: "Humans",
+  robots: "Robots",
 };
 
 function getStatus({ path, task, health }: Unit, isAfloat: boolean): string {
@@ -24,6 +28,7 @@ interface UnitInfoProps {
 
 /** Details of the selected unit. */
 export function UnitInfo({ unit, number, isAfloat, onClose }: UnitInfoProps) {
+  const isRobot = unit.type === "robot";
   return (
     <DetailsPanel
       title={`${typeLabels[unit.type]} ${number}`}
@@ -40,16 +45,20 @@ export function UnitInfo({ unit, number, isAfloat, onClose }: UnitInfoProps) {
           />,
         ],
         [
-          "Hunger",
+          isRobot ? "Battery" : "Hunger",
           <NeedMeter
             key="hunger"
-            label="Hunger, where 0 is starving"
+            label={isRobot ? "Battery" : "Hunger, where 0 is starving"}
             value={unit.satiety}
-            className="bg-[#e39a2d]"
+            className={isRobot ? "bg-[#1fa3a8]" : "bg-[#e39a2d]"}
           />,
         ],
       ]}
-      hint="Click a tile to walk there, or a tree, rock or bush to gather."
+      hint={
+        isRobot
+          ? "Robots look after themselves and don't take orders."
+          : "Click a tile to go there, or something on it to gather."
+      }
       onClose={onClose}
     />
   );

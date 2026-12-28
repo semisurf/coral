@@ -1,4 +1,4 @@
-import { NATURE_RESOURCES, TICKS_PER_RESOURCE } from "../config/resources";
+import { OBJECT_RESOURCES, TICKS_PER_RESOURCE } from "../config/resources";
 import type { System } from "../core/engine";
 import type { Unit } from "../types/unit";
 import { replaceTile } from "../world/state/replace-tile";
@@ -23,18 +23,22 @@ function gather(state: WorldSnapshot, unit: Unit, tick: number): WorldSnapshot {
   }
 
   const { type } = object;
-  const { resource, regrowTicks } = NATURE_RESOURCES[type];
+  const { resource, regrowTicks } = OBJECT_RESOURCES[type];
   const amount = object.amount - 1;
   const isEmpty = amount === 0;
+  const stockpile = state.stockpiles[unit.civilisation];
   return {
     map: replaceTile(state.map, task.tile, {
       object: isEmpty ? undefined : { ...object, amount },
       regrowth: isEmpty ? { type, readyAtTick: tick + regrowTicks } : undefined,
     }),
     units: withTask(isEmpty ? undefined : { ...task, ticks: 0 }),
-    stockpile: {
-      ...state.stockpile,
-      [resource]: state.stockpile[resource] + 1,
+    stockpiles: {
+      ...state.stockpiles,
+      [unit.civilisation]: {
+        ...stockpile,
+        [resource]: stockpile[resource] + 1,
+      },
     },
   };
 }

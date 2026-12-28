@@ -1,4 +1,6 @@
-import type { Unit } from "../types/unit";
+import type { TilePosition } from "../types/position";
+import type { Civilisation, Unit } from "../types/unit";
+import type { ResourceType } from "./resources";
 
 /** Ticks a unit needs to walk from one tile to the next. */
 export const TICKS_PER_TILE = 4;
@@ -18,21 +20,42 @@ export const TICKS_PER_SATIETY = 30;
 /** Ticks in which health falls by one point when starving, or else recovers. */
 export const TICKS_PER_HEALTH = 10;
 
-/** Units eat from the stockpile when their satiety is below this. */
+/** What each type of unit lives on. */
+export const UNIT_DIETS: Readonly<Record<Unit["type"], ResourceType>> = {
+  settler: "food",
+  robot: "energy",
+};
+
+/** Units eat from their stockpile when their satiety is below this. */
 export const EATS_BELOW = 50;
 
-/** Satiety from one piece of food. */
-export const FOOD_SATIETY = 20;
+/** Satiety from one piece of what a unit lives on. */
+export const MEAL_SATIETY = 20;
 
-export const STARTING_UNITS: readonly Unit[] = [
-  {
-    id: "settler-1",
-    type: "settler",
-    civilisation: "humans",
-    tile: { column: 8, row: 11 },
+/** The player gives orders to these units only. */
+export const PLAYER_CIVILISATION: Civilisation = "humans";
+
+/** A new unit, standing still with full health. */
+export function createUnit(
+  type: Unit["type"],
+  number: number,
+  tile: TilePosition,
+): Unit {
+  return {
+    id: `${type}-${number}`,
+    type,
+    civilisation: type === "robot" ? "robots" : "humans",
+    tile,
     path: [],
     stepTicks: 0,
     health: MAX_NEED,
     satiety: MAX_NEED,
-  },
+  };
+}
+
+export const STARTING_UNITS: readonly Unit[] = [
+  createUnit("settler", 1, { column: 8, row: 11 }),
+  createUnit("robot", 1, { column: 28, row: 5 }),
+  createUnit("robot", 2, { column: 25, row: 9 }),
+  createUnit("robot", 3, { column: 31, row: 12 }),
 ];

@@ -1,4 +1,4 @@
-import { NATURE_RESOURCES } from "../config/resources";
+import { OBJECT_RESOURCES } from "../config/resources";
 import type { System } from "../core/engine";
 import type { TilePosition } from "../types/position";
 import { isReserved, isUnitOn } from "../world/navigation/unit-tiles";
@@ -20,7 +20,7 @@ function regrow(
   if (isInUse) return state;
 
   const { type } = regrowth;
-  const object = { type, amount: NATURE_RESOURCES[type].amount };
+  const object = { type, amount: OBJECT_RESOURCES[type].amount };
   return {
     ...state,
     map: replaceTile(map, position, { object, regrowth: undefined }),

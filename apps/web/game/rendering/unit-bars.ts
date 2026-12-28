@@ -14,8 +14,9 @@ const BACKGROUND = 0x112e31;
 const HEALTH = 0x6fd06a;
 const LOW_HEALTH = 0xf0604f;
 const HUNGER = 0xf5b04a;
+const BATTERY = 0x35c4c6;
 
-/** Draws a health bar and a hunger bar above every unit. */
+/** Draws a health bar and a hunger or battery bar above every unit. */
 export class UnitBars {
   private readonly graphics: Phaser.GameObjects.Graphics;
 
@@ -30,7 +31,12 @@ export class UnitBars {
       const isLow = unit.health <= MAX_NEED * 0.3;
       const top = y - OFFSET_Y - HEIGHT - 1;
       this.drawBar(x, top, unit.health, isLow ? LOW_HEALTH : HEALTH);
-      this.drawBar(x, y - OFFSET_Y, unit.satiety, HUNGER);
+      this.drawBar(
+        x,
+        y - OFFSET_Y,
+        unit.satiety,
+        unit.type === "robot" ? BATTERY : HUNGER,
+      );
     }
   }
 

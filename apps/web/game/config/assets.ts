@@ -1,6 +1,6 @@
 import type { Unit } from "../types/unit";
 import { BUILDING_TYPES, type BuildingType } from "./buildings";
-import type { NatureType, TerrainType } from "./starter-map";
+import type { ObjectType, TerrainType } from "./starter-map";
 
 const terrainTypes: readonly TerrainType[] = [
   "water",
@@ -8,15 +8,9 @@ const terrainTypes: readonly TerrainType[] = [
   "grass",
   "forest",
   "rock",
+  "metal",
+  "circuit",
 ];
-const natureTypes: readonly NatureType[] = [
-  "tree-pine",
-  "tree-round",
-  "bush",
-  "rock-small",
-  "rock-large",
-];
-
 export type MarkerType = "tile-hover" | "tile-selected" | "move-target";
 
 const markerTypes: readonly MarkerType[] = [
@@ -24,24 +18,32 @@ const markerTypes: readonly MarkerType[] = [
   "tile-selected",
   "move-target",
 ];
-const unitTypes: readonly Unit["type"][] = ["settler"];
+const unitTypes: readonly Unit["type"][] = ["settler", "robot"];
 
-/** Artwork for the tile of an object that ran out and is coming back. */
-const regrowthAssets: Readonly<Record<NatureType, string>> = {
-  "tree-pine": "sapling",
-  "tree-round": "sapling",
-  bush: "bush-bare",
-  "rock-small": "rubble",
-  "rock-large": "rubble",
+interface ObjectArtwork {
+  readonly full: string;
+  /** Shown after the object ran out, until it comes back. */
+  readonly spent: string;
+}
+
+const objectArtwork: Readonly<Record<ObjectType, ObjectArtwork>> = {
+  "tree-pine": { full: "nature/tree-pine", spent: "nature/sapling" },
+  "tree-round": { full: "nature/tree-round", spent: "nature/sapling" },
+  bush: { full: "nature/bush", spent: "nature/bush-bare" },
+  "rock-small": { full: "nature/rock-small", spent: "nature/rubble" },
+  "rock-large": { full: "nature/rock-large", spent: "nature/rubble" },
+  scrap: { full: "future/scrap", spent: "future/scrap-spent" },
+  wreck: { full: "future/wreck", spent: "future/scrap-spent" },
+  crystal: { full: "future/crystal", spent: "future/energy-spent" },
+  "power-core": { full: "future/power-core", spent: "future/energy-spent" },
 };
 
 /** SVGs are drawn at this multiple of their size, so they stay sharp zoomed in. */
 export const ASSET_SCALE = 2;
 
 export const terrainKey = (terrain: TerrainType) => `terrain/${terrain}`;
-export const regrowthKey = (object: NatureType) =>
-  `nature/${regrowthAssets[object]}`;
-export const natureKey = (object: NatureType) => `nature/${object}`;
+export const objectKey = (object: ObjectType) => objectArtwork[object].full;
+export const regrowthKey = (object: ObjectType) => objectArtwork[object].spent;
 export const markerKey = (marker: MarkerType) => `markers/${marker}`;
 export const unitKey = (unit: Unit["type"]) => `units/${unit}`;
 export const buildingKey = (building: BuildingType, isFinished: boolean) =>
@@ -50,8 +52,9 @@ export const buildingKey = (building: BuildingType, isFinished: boolean) =>
 /** Every texture the game loads. A key is also its path in public/assets. */
 export const ASSET_KEYS: readonly string[] = [
   ...terrainTypes.map(terrainKey),
-  ...natureTypes.map(natureKey),
-  ...new Set(natureTypes.map(regrowthKey)),
+  ...new Set(
+    Object.values(objectArtwork).flatMap(({ full, spent }) => [full, spent]),
+  ),
   ...markerTypes.map(markerKey),
   ...unitTypes.map(unitKey),
   ...BUILDING_TYPES.flatMap((type) => [

@@ -2,7 +2,7 @@ import type * as Phaser from "phaser";
 import {
   ASSET_SCALE,
   buildingKey,
-  natureKey,
+  objectKey,
   regrowthKey,
 } from "../config/assets";
 import { isFinished } from "../config/buildings";
@@ -42,7 +42,7 @@ function getAppearance({
   }
   if (object) {
     return {
-      texture: natureKey(object.type),
+      texture: objectKey(object.type),
       footOffset: FOOT_OFFSET,
       depth: 0.5,
     };

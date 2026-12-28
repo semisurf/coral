@@ -10,10 +10,12 @@ export type UnitTask =
     }
   | { readonly kind: "build"; readonly tile: TilePosition };
 
+export type Civilisation = "humans" | "robots";
+
 export interface Unit {
   readonly id: string;
-  readonly type: "settler";
-  readonly civilisation: "humans";
+  readonly type: "settler" | "robot";
+  readonly civilisation: Civilisation;
   /**
    * Tile the unit is on, or is leaving while it moves. A unit on water is
    * sailing, and its boat moves with it instead of standing on the map.
@@ -25,7 +27,7 @@ export interface Unit {
   readonly stepTicks: number;
   /** From 0 to MAX_NEED. A unit without health is too weak to work. */
   readonly health: number;
-  /** From 0, starving, to MAX_NEED, not hungry at all. */
+  /** From 0, starving or out of power, to MAX_NEED, full. */
   readonly satiety: number;
   /** Work to do once the path is finished. */
   readonly task?: UnitTask;

@@ -45,10 +45,3 @@ export function clampToMap(point: WorldPoint, map: MapSize): WorldPoint {
     row: Math.min(Math.max(row, 0), map.rows - 1),
   });
 }
-
-export function mapCenter(map: MapSize): WorldPoint {
-  return tileToWorld({
-    column: (map.columns - 1) / 2,
-    row: (map.rows - 1) / 2,
-  });
-}

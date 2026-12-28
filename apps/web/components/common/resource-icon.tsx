@@ -5,6 +5,8 @@ export const resourceLabels: Record<ResourceType, string> = {
   wood: "Wood",
   stone: "Stone",
   food: "Food",
+  metal: "Metal",
+  energy: "Energy",
 };
 
 /** Decorative: always show or announce the resource's name as well. */

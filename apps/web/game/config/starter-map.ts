@@ -1,20 +1,29 @@
 import type { MapSize } from "../types/position";
 import type { Building } from "./buildings";
-import { NATURE_RESOURCES } from "./resources";
+import { OBJECT_RESOURCES } from "./resources";
 
-export type TerrainType = "water" | "sand" | "grass" | "forest" | "rock";
-export type NatureType =
-  "tree-pine" | "tree-round" | "bush" | "rock-small" | "rock-large";
+export type TerrainType =
+  "water" | "sand" | "grass" | "forest" | "rock" | "metal" | "circuit";
+export type ObjectType =
+  | "tree-pine"
+  | "tree-round"
+  | "bush"
+  | "rock-small"
+  | "rock-large"
+  | "scrap"
+  | "wreck"
+  | "crystal"
+  | "power-core";
 
-export interface NatureObject {
-  readonly type: NatureType;
+export interface MapObject {
+  readonly type: ObjectType;
   /** Pieces of its resource left to gather. */
   readonly amount: number;
 }
 
 /** An object that ran out and is coming back. Units can walk over it. */
 export interface Regrowth {
-  readonly type: NatureType;
+  readonly type: ObjectType;
   readonly readyAtTick: number;
 }
 
@@ -22,7 +31,7 @@ export interface Tile {
   readonly terrain: TerrainType;
   /** Ground level in whole steps. Water is 0. */
   readonly height: number;
-  readonly object?: NatureObject;
+  readonly object?: MapObject;
   readonly regrowth?: Regrowth;
   readonly building?: Building;
 }
@@ -39,15 +48,22 @@ const terrainSymbols: Readonly<Record<string, Tile>> = {
   f: { terrain: "forest", height: 3 },
   r: { terrain: "rock", height: 5 },
   R: { terrain: "rock", height: 7 },
+  m: { terrain: "metal", height: 1 },
+  M: { terrain: "metal", height: 2 },
+  c: { terrain: "circuit", height: 3 },
 };
 
-const objectSymbols: Readonly<Record<string, NatureType | undefined>> = {
+const objectSymbols: Readonly<Record<string, ObjectType | undefined>> = {
   "-": undefined,
   p: "tree-pine",
   o: "tree-round",
   b: "bush",
   s: "rock-small",
   l: "rock-large",
+  a: "scrap",
+  w: "wreck",
+  c: "crystal",
+  e: "power-core",
 };
 
 /** Builds a map from two text grids of the same size. */
@@ -79,16 +95,15 @@ export function parseTerrainMap(
       if (tile.terrain === "water") {
         throw new Error(`Map row ${row} has a ${type} on water`);
       }
-      const { amount } = NATURE_RESOURCES[type];
+      const { amount } = OBJECT_RESOURCES[type];
       return { ...tile, object: { type, amount } };
     });
   });
   return { columns, rows, tiles };
 }
 
-/** Fixed Nature island used until worlds are generated. */
-export const STARTER_MAP = parseTerrainMap(
-  [
+const natureIsland = {
+  terrain: [
     "~~~~~~~~~~~~~~~~~~~~",
     "~~~~~~~....~~~~~~~~~",
     "~~~~...gggg...~~~~~~",
@@ -110,7 +125,7 @@ export const STARTER_MAP = parseTerrainMap(
     "~~~~~~~~.....~~~~~~~",
     "~~~~~~~~~~~~~~~~~~~~",
   ],
-  [
+  objects: [
     "--------------------",
     "--------------------",
     "----------o---------",
@@ -132,4 +147,62 @@ export const STARTER_MAP = parseTerrainMap(
     "--------------------",
     "--------------------",
   ],
+};
+
+const futureIsland = {
+  terrain: [
+    "~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~",
+    "~~~~~~mmmmm~~~~~~~",
+    "~~~~mmMMMMMmm~~~~~",
+    "~~~mMMMMMMMMMm~~~~",
+    "~~~mMMcccccMMmm~~~",
+    "~~mMMMcccccMMMm~~~",
+    "~~mMMMcccccMMMm~~~",
+    "~~mMMMcccccMMMm~~~",
+    "~~mMMMcccccMMMm~~~",
+    "~~~mMMMMMMMMMm~~~~",
+    "~~~mMMMMMMMMMm~~~~",
+    "~~~~mmMMMMMmm~~~~~",
+    "~~~~~~mmmmm~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~",
+  ],
+  objects: [
+    "------------------",
+    "------------------",
+    "------------------",
+    "------------------",
+    "--------c---------",
+    "-----a-----c------",
+    "-------e---a------",
+    "----c-------------",
+    "------a-----w-----",
+    "---------e----c---",
+    "----a--c----------",
+    "-----------a------",
+    "------c---a-------",
+    "--------a---------",
+    "------------------",
+    "------------------",
+    "------------------",
+    "------------------",
+    "------------------",
+    "------------------",
+  ],
+};
+
+/** Joins two maps with the same number of rows, the second one to the east. */
+function joinRows(west: readonly string[], east: readonly string[]): string[] {
+  return west.map((row, index) => row + east[index]);
+}
+
+/** Fixed map with a Nature and a Future island, until worlds are generated. */
+export const STARTER_MAP = parseTerrainMap(
+  joinRows(natureIsland.terrain, futureIsland.terrain),
+  joinRows(natureIsland.objects, futureIsland.objects),
 );

@@ -2,8 +2,8 @@ import { buildingLabels } from "@/components/common/build-menu";
 import { DetailsPanel } from "@/components/common/details-panel";
 import { resourceLabels } from "@/components/common/resource-icon";
 import { BUILDINGS, isFinished, type Building } from "@/game/config/buildings";
-import { NATURE_RESOURCES } from "@/game/config/resources";
-import type { NatureType, TerrainType, Tile } from "@/game/config/starter-map";
+import { OBJECT_RESOURCES } from "@/game/config/resources";
+import type { ObjectType, TerrainType, Tile } from "@/game/config/starter-map";
 import { SETTLER_FOOD_COST } from "@/game/config/units";
 
 const terrainLabels: Record<TerrainType, string> = {
@@ -12,14 +12,20 @@ const terrainLabels: Record<TerrainType, string> = {
   grass: "Grass",
   forest: "Forest",
   rock: "Rock",
+  metal: "Metal plating",
+  circuit: "Circuit floor",
 };
 
-const objectLabels: Record<NatureType, string> = {
+const objectLabels: Record<ObjectType, string> = {
   "tree-pine": "Pine tree",
   "tree-round": "Broadleaf tree",
   bush: "Berry bush",
   "rock-small": "Small rock",
   "rock-large": "Large rock",
+  scrap: "Scrap pile",
+  wreck: "Machine wreck",
+  crystal: "Energy crystal",
+  "power-core": "Power core",
 };
 
 function describeBuilding(building: Building): string {
@@ -64,7 +70,7 @@ export function TileInfo({ tile, onClose }: TileInfoProps) {
         ...(object
           ? [
               [
-                `${resourceLabels[NATURE_RESOURCES[object.type].resource]} left`,
+                `${resourceLabels[OBJECT_RESOURCES[object.type].resource]} left`,
                 object.amount,
               ] as const,
             ]

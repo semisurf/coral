@@ -1,6 +1,6 @@
 import type { ResourceType } from "../../config/resources";
 import type { TerrainMap } from "../../config/starter-map";
-import type { Unit } from "../../types/unit";
+import type { Civilisation, Unit } from "../../types/unit";
 import { isOccupied } from "../navigation/find-path";
 
 export type Stockpile = Readonly<Record<ResourceType, number>>;
@@ -8,9 +8,17 @@ export type Stockpile = Readonly<Record<ResourceType, number>>;
 export interface WorldSnapshot {
   readonly map: TerrainMap;
   readonly units: readonly Unit[];
-  /** Resources gathered so far. */
-  readonly stockpile: Stockpile;
+  /** Resources each civilisation has gathered. */
+  readonly stockpiles: Readonly<Record<Civilisation, Stockpile>>;
 }
+
+const EMPTY_STOCKPILE: Stockpile = {
+  wood: 0,
+  stone: 0,
+  food: 0,
+  metal: 0,
+  energy: 0,
+};
 
 /**
  * The single authoritative world state. Only actions and systems may change
@@ -27,7 +35,11 @@ export class WorldState {
         throw new Error(`Unit "${id}" cannot start on this tile`);
       }
     }
-    this.snapshot = { map, units, stockpile: { wood: 0, stone: 0, food: 0 } };
+    this.snapshot = {
+      map,
+      units,
+      stockpiles: { humans: EMPTY_STOCKPILE, robots: EMPTY_STOCKPILE },
+    };
   }
 
   /** Returns the same object until something changes. */

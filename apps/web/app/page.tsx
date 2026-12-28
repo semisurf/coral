@@ -2,12 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { objectKey } from "@/game/config/assets";
 import { parseTerrainMap } from "@/game/config/starter-map";
 import { tileDepth, tileSurface } from "@/game/rendering/isometric";
 
 export const metadata = {
   description:
-    "An open-source strategy game for the browser, where humans and AI agents will share one world and follow the same rules.",
+    "An open-source strategy game for the browser, where humans and agents share one world and follow the same rules.",
 };
 
 const GITHUB_URL = "https://github.com/semisurf/coral";
@@ -36,7 +37,7 @@ const steps = [
   },
   {
     title: "Set sail",
-    text: "Build a boat beside a beach, then click the water. Click land again to come ashore.",
+    text: "Build a boat beside a beach, then sail east to the robots' island, where you can collect metal and energy.",
     image: "/assets/buildings/boat.svg",
   },
 ];
@@ -50,12 +51,12 @@ const questions = [
   {
     question: "What can I do in the game today?",
     answer:
-      "You start with one settler on one island. You can explore, gather wood, stone and food, build a house that brings a second settler, and sail a boat around the coast. Settlers get hungry, so keep some food in the bag.",
+      "You start with one settler on a green island. You can gather wood, stone and food, build a house that brings a second settler, and sail a boat to a futuristic island where robots live. Settlers get hungry, so keep some food in the bag.",
   },
   {
     question: "Where are the AI agents?",
     answer:
-      "They are planned, not built yet. Agents will live in the same world as you and follow the same rules, using the same actions your settler uses now.",
+      "Three robots already live on the eastern island. They gather, recharge and wander on their own, using the same actions as your settler. They follow simple rules for now. Smarter agents with memory and goals are planned.",
   },
   {
     question: "Is my progress saved?",
@@ -128,8 +129,8 @@ function Hero() {
           </h1>
           <p className="mt-6 max-w-md text-lg text-pretty text-white/85">
             Coral is an open-source strategy game for your browser. Explore,
-            gather and build on a small island today. In time, AI agents will
-            share the world with you and play by the same rules.
+            gather and build on a green island, then sail east to meet the
+            robots, who live by the same rules as you.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <PlayButton />
@@ -192,7 +193,9 @@ const islandMap = parseTerrainMap(
 );
 
 /** Width, height and distance from the tile centre down to the bottom edge. */
-const artworkSizes = {
+const artworkSizes: Readonly<
+  Record<string, readonly [number, number, number]>
+> = {
   "nature/tree-pine": [40, 56, 4],
   "nature/tree-round": [40, 52, 4],
   "nature/bush": [28, 20, 4],
@@ -201,11 +204,9 @@ const artworkSizes = {
   "buildings/house": [56, 60, 14],
   "buildings/boat": [60, 44, 14],
   "units/settler": [24, 38, 4],
-} as const;
+};
 
-const islandExtras: Readonly<
-  Record<string, keyof typeof artworkSizes | undefined>
-> = {
+const islandExtras: Readonly<Record<string, string | undefined>> = {
   "4,5": "buildings/house",
   "6,6": "units/settler",
   "5,8": "buildings/boat",
@@ -231,7 +232,7 @@ function Island() {
         const { x, y } = tileSurface({ column, row }, height);
         const standing =
           islandExtras[`${column},${row}`] ??
-          (object && (`nature/${object.type}` as const));
+          (object && objectKey(object.type));
         const [width, artHeight, foot] = standing
           ? artworkSizes[standing]
           : [0, 0, 0];
