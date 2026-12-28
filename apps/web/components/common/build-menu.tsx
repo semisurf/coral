@@ -11,7 +11,7 @@ import {
   type BuildingType,
 } from "@/game/config/buildings";
 import { RESOURCE_TYPES } from "@/game/config/resources";
-import { SETTLER_FOOD_COST } from "@/game/config/units";
+import { PLAYER_CIVILISATION, RESIDENT_COST } from "@/game/config/units";
 import { countBuildings } from "@/game/world/state/count-buildings";
 import type { WorldSnapshot } from "@/game/world/state/world-state";
 import { cn } from "@/lib/utils";
@@ -22,8 +22,8 @@ export const buildingLabels: Record<BuildingType, string> = {
 };
 
 const descriptions: Record<BuildingType, string> = {
-  house: `Brings a settler for ${SETTLER_FOOD_COST} food`,
-  boat: "Carries a settler over water",
+  house: `Brings a settler for ${RESIDENT_COST} food`,
+  boat: "Built at a port, sails to the other",
 };
 
 interface BuildMenuProps {
@@ -39,11 +39,19 @@ export function BuildMenu({ state, onChoose, onClose }: BuildMenuProps) {
       <ul className="flex flex-col gap-2">
         {BUILDING_TYPES.map((building) => {
           const { cost, limit } = BUILDINGS[building];
-          const isAtLimit = countBuildings(state, building) >= limit;
+          const price = cost[PLAYER_CIVILISATION];
+          const isAtLimit =
+            countBuildings(state, building, PLAYER_CIVILISATION) >= limit;
           const costs = RESOURCE_TYPES.flatMap((resource) => {
-            const needed = cost[resource];
+            const needed = price[resource];
             return needed
-              ? [{ resource, needed, owned: state.stockpiles.humans[resource] }]
+              ? [
+                  {
+                    resource,
+                    needed,
+                    owned: state.stockpiles[PLAYER_CIVILISATION][resource],
+                  },
+                ]
               : [];
           });
           return (

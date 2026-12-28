@@ -1,6 +1,6 @@
 import { DetailsPanel } from "@/components/common/details-panel";
 import { NeedMeter } from "@/components/common/need-meter";
-import type { Unit } from "@/game/types/unit";
+import type { Unit, UnitTask } from "@/game/types/unit";
 
 const typeLabels: Record<Unit["type"], string> = {
   settler: "Settler",
@@ -11,10 +11,21 @@ const civilisationLabels: Record<Unit["civilisation"], string> = {
   robots: "Robots",
 };
 
-function getStatus({ path, task, health }: Unit, isAfloat: boolean): string {
-  if (health === 0 && !task) return "Too weak to work";
+const taskLabels: Record<UnitTask["kind"], string> = {
+  gather: "Gathering",
+  build: "Building",
+  charge: "Charging",
+};
+
+function getStatus(
+  { type, path, task, satiety }: Unit,
+  isAfloat: boolean,
+): string {
+  if (satiety === 0 && !task) {
+    return type === "robot" ? "Out of charge" : "Too hungry to work";
+  }
   if (path.length > 0) return isAfloat ? "Sailing" : "Walking";
-  if (task) return task.kind === "gather" ? "Gathering" : "Building";
+  if (task) return taskLabels[task.kind];
   return isAfloat ? "In a boat" : "Idle";
 }
 
@@ -36,19 +47,10 @@ export function UnitInfo({ unit, number, isAfloat, onClose }: UnitInfoProps) {
         ["Civilisation", civilisationLabels[unit.civilisation]],
         ["Status", getStatus(unit, isAfloat)],
         [
-          "Health",
+          isRobot ? "Charge" : "Hunger",
           <NeedMeter
-            key="health"
-            label="Health"
-            value={unit.health}
-            className={unit.health <= 30 ? "bg-destructive" : "bg-[#3f9d5a]"}
-          />,
-        ],
-        [
-          isRobot ? "Battery" : "Hunger",
-          <NeedMeter
-            key="hunger"
-            label={isRobot ? "Battery" : "Hunger, where 0 is starving"}
+            key="satiety"
+            label={isRobot ? "Charge" : "Hunger, where 0 is starving"}
             value={unit.satiety}
             className={isRobot ? "bg-[#1fa3a8]" : "bg-[#e39a2d]"}
           />,

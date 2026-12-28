@@ -6,9 +6,9 @@ import type { Unit } from "../../types/unit";
 import type { WorldSnapshot } from "../state/world-state";
 import { isReserved, isUnitOn } from "./unit-tiles";
 
-/** Whether an object or building fills a tile. A finished boat can be boarded. */
-export function isOccupied({ object, building }: Tile): boolean {
-  if (object) return true;
+/** Whether something fills a tile. A finished boat can be boarded. */
+export function isOccupied({ object, building, hasCharger }: Tile): boolean {
+  if (object || hasCharger) return true;
   return (
     building !== undefined &&
     !(building.type === "boat" && isFinished(building))
@@ -21,6 +21,11 @@ export function isSameTile(a: TilePosition, b: TilePosition): boolean {
 
 export function isWater(map: TerrainMap, tile: TilePosition): boolean {
   return map.tiles[tile.row][tile.column].terrain === "water";
+}
+
+/** Whether a tile is part of a port. */
+export function isDock({ terrain }: Tile): boolean {
+  return terrain === "dock" || terrain === "dock-metal";
 }
 
 /** Whether two tiles share an edge and are close enough in height to cross. */
@@ -37,19 +42,24 @@ function isWithinReach(
 }
 
 /**
- * Whether a step is allowed by the ground. Units walk on land, get on water only by
- * boarding a boat, and then sail until they step ashore.
+ * Whether a step is allowed by the ground. Units walk on land, get on water
+ * only by boarding their own boat at a port, and sail until they land at one.
  */
 function canCross(
   map: TerrainMap,
+  { civilisation }: Unit,
   from: TilePosition,
   to: TilePosition,
 ): boolean {
   const tile = map.tiles[to.row][to.column];
   if (isOccupied(tile) || !isWithinReach(map, from, to)) return false;
-  if (tile.terrain !== "water") return true;
-  const hasBoat = tile.building !== undefined;
-  return isWater(map, from) ? !hasBoat : hasBoat;
+  const isSailing = isWater(map, from);
+  if (tile.terrain !== "water") return !isSailing || isDock(tile);
+  if (isSailing) return tile.building === undefined;
+  return (
+    isDock(map.tiles[from.row][from.column]) &&
+    tile.building?.owner === civilisation
+  );
 }
 
 /** Units can pass each other on land, but a water tile holds only one boat. */
@@ -59,7 +69,7 @@ export function canStep(
   from: TilePosition,
   to: TilePosition,
 ): boolean {
-  if (!canCross(map, from, to)) return false;
+  if (!canCross(map, unit, from, to)) return false;
   return (
     !isWater(map, to) ||
     !units.some((other) => other.id !== unit.id && isUnitOn(other, to))
@@ -72,6 +82,22 @@ const directions = [
   { column: -1, row: 0 },
   { column: 0, row: -1 },
 ] as const;
+
+/** Whether a tile shares an edge with a port. */
+export function isBesideDock(
+  { tiles }: TerrainMap,
+  { column, row }: TilePosition,
+): boolean {
+  return directions.some((step) => {
+    const tile = tiles[row + step.row]?.[column + step.column];
+    return tile !== undefined && isDock(tile);
+  });
+}
+
+/** Whether a boat can be built and parked on a tile. */
+export function isBerth(map: TerrainMap, tile: TilePosition): boolean {
+  return isWater(map, tile) && isBesideDock(map, tile);
+}
 
 interface PathGoal {
   readonly isGoal: (tile: TilePosition) => boolean;

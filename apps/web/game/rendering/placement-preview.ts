@@ -1,6 +1,7 @@
 import type * as Phaser from "phaser";
 import { ASSET_SCALE, buildingKey } from "../config/assets";
 import type { BuildingType } from "../config/buildings";
+import { PLAYER_CIVILISATION } from "../config/units";
 import type { TilePosition } from "../types/position";
 import { BUILDING_FOOT_OFFSET, tileDepth, tileSurface } from "./isometric";
 
@@ -12,7 +13,7 @@ export class PlacementPreview {
 
   constructor(scene: Phaser.Scene) {
     this.image = scene.add
-      .image(0, 0, buildingKey("house", true))
+      .image(0, 0, buildingKey("house", PLAYER_CIVILISATION, true))
       .setOrigin(0.5, 1)
       .setScale(1 / ASSET_SCALE)
       .setAlpha(0.7)
@@ -31,7 +32,7 @@ export class PlacementPreview {
   ): void {
     const { x, y } = tileSurface(tile, height);
     this.image
-      .setTexture(buildingKey(type, true))
+      .setTexture(buildingKey(type, PLAYER_CIVILISATION, true))
       .setPosition(x, y + BUILDING_FOOT_OFFSET)
       .setDepth(tileDepth(tile) + 0.6)
       .setVisible(true);

@@ -42,7 +42,11 @@ function move(state: WorldSnapshot, unit: Unit): WorldSnapshot {
   if (isSailing && !wasSailing) {
     map = replaceTile(map, next, { building: undefined });
   } else if (wasSailing && !isSailing) {
-    const boat = { type: "boat", progress: BUILDINGS.boat.ticks } as const;
+    const boat = {
+      type: "boat",
+      owner: unit.civilisation,
+      progress: BUILDINGS.boat.ticks,
+    } as const;
     map = replaceTile(map, unit.tile, { building: boat });
   }
   const units = withUnit({ tile: next, path: rest, stepTicks: 0 });

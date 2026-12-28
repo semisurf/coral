@@ -37,7 +37,7 @@ const steps = [
   },
   {
     title: "Set sail",
-    text: "Build a boat beside a beach, then sail east to the robots' island, where you can collect metal and energy.",
+    text: "Build a boat at the port, then sail east to the robots' port and collect metal and energy on their island.",
     image: "/assets/buildings/boat.svg",
   },
 ];
@@ -56,7 +56,7 @@ const questions = [
   {
     question: "Where are the AI agents?",
     answer:
-      "Three robots already live on the eastern island. They gather, recharge and wander on their own, using the same actions as your settler. They follow simple rules for now. Smarter agents with memory and goals are planned.",
+      "Three robots already live on the eastern island. They gather, charge up and build their own home and boat, using the same actions as your settler. They follow simple rules for now. Smarter agents with memory and goals are planned.",
   },
   {
     question: "Is my progress saved?",

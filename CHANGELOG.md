@@ -19,8 +19,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Home page with an introduction, a guide to playing and answers to common questions.
 - Trees, berry bushes and rocks that come back some time after they run out.
 - A futuristic eastern island with metal and energy, where three robots act on their own.
-- Health and hunger for settlers, who eat from the bag and grow weak without food.
-- A limit of one house and one boat.
+- A port on each island, the only place to build, board, park or land a boat.
+- A charger for robots, who also build a futuristic home and boat of their own.
+- Hunger for settlers, who eat from the bag and are too weak to work without food.
+- A limit of one house and one boat for each civilisation.
 - New settlers, who move into finished houses in return for food.
 - Build menu with a house for land and a boat for sailing on water.
 - Gathering of wood, stone and food from trees, rocks and bushes.

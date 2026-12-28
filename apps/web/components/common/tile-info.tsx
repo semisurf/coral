@@ -4,7 +4,7 @@ import { resourceLabels } from "@/components/common/resource-icon";
 import { BUILDINGS, isFinished, type Building } from "@/game/config/buildings";
 import { OBJECT_RESOURCES } from "@/game/config/resources";
 import type { ObjectType, TerrainType, Tile } from "@/game/config/starter-map";
-import { SETTLER_FOOD_COST } from "@/game/config/units";
+import { RESIDENT_COST, RESIDENTS } from "@/game/config/units";
 
 const terrainLabels: Record<TerrainType, string> = {
   water: "Water",
@@ -14,6 +14,8 @@ const terrainLabels: Record<TerrainType, string> = {
   rock: "Rock",
   metal: "Metal plating",
   circuit: "Circuit floor",
+  dock: "Port",
+  "dock-metal": "Port",
 };
 
 const objectLabels: Record<ObjectType, string> = {
@@ -29,13 +31,16 @@ const objectLabels: Record<ObjectType, string> = {
 };
 
 function describeBuilding(building: Building): string {
-  const label = buildingLabels[building.type];
+  const name = buildingLabels[building.type];
+  const label =
+    building.owner === "robots" ? `Robot ${name.toLowerCase()}` : name;
   if (isFinished(building)) return label;
   const done = building.progress / BUILDINGS[building.type].ticks;
   return `${label}, ${Math.floor(done * 100)}% built`;
 }
 
-function describeObject({ object, regrowth }: Tile): string {
+function describeObject({ object, regrowth, hasCharger }: Tile): string {
+  if (hasCharger) return "Robot charger";
   if (object) return objectLabels[object.type];
   if (regrowth) return `${objectLabels[regrowth.type]}, coming back`;
   return "None";
@@ -60,10 +65,10 @@ export function TileInfo({ tile, onClose }: TileInfoProps) {
         ...(building?.type === "house" && isFinished(building)
           ? [
               [
-                "Settler",
-                building.hasSettler
+                building.owner === "robots" ? "Robot" : "Settler",
+                building.hasResident
                   ? "Moved in"
-                  : `Waiting for ${SETTLER_FOOD_COST} food`,
+                  : `Waiting for ${RESIDENT_COST} ${RESIDENTS[building.owner].supply}`,
               ] as const,
             ]
           : []),

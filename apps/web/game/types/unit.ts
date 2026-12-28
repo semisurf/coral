@@ -8,7 +8,7 @@ export type UnitTask =
       /** Ticks already spent on the next piece. */
       readonly ticks: number;
     }
-  | { readonly kind: "build"; readonly tile: TilePosition };
+  | { readonly kind: "build" | "charge"; readonly tile: TilePosition };
 
 export type Civilisation = "humans" | "robots";
 
@@ -25,9 +25,10 @@ export interface Unit {
   readonly path: readonly TilePosition[];
   /** Ticks already spent moving to the first tile of the path. */
   readonly stepTicks: number;
-  /** From 0 to MAX_NEED. A unit without health is too weak to work. */
-  readonly health: number;
-  /** From 0, starving or out of power, to MAX_NEED, full. */
+  /**
+   * How well fed a settler or how charged a robot is, from 0 to MAX_NEED. At 0
+   * a unit is too weak to work.
+   */
   readonly satiety: number;
   /** Work to do once the path is finished. */
   readonly task?: UnitTask;

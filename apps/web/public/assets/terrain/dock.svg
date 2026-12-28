@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48" viewBox="0 0 64 48">
+  <path d="M0 16 32 32V48L0 32Z" fill="#2f7f93" stroke="#2f7f93" stroke-width=".5"/>
+  <path d="M64 16 32 32V48L64 32Z" fill="#28707f" stroke="#28707f" stroke-width=".5"/>
+  <path d="M32 0 64 16 32 32 0 16Z" fill="#c49a68" stroke="#c49a68" stroke-width=".5"/>
+  <path d="M.5 16 32 31.75 63.5 16" fill="none" stroke="#e8c998" stroke-width=".75" stroke-opacity=".6"/>
+  <path d="M0 16 32 32V37L0 21Z" fill="#8a6442"/>
+  <path d="M64 16 32 32V37L64 21Z" fill="#69492f"/>
+  <path d="M4 20.5V33M16 26.5V39M28 32.5V45" fill="none" stroke="#69492f" stroke-width="3" stroke-linecap="round"/>
+  <path d="M36 32.5V45M48 26.5V39M60 20.5V33" fill="none" stroke="#4f3622" stroke-width="3" stroke-linecap="round"/>
+  <path d="M37.3 2.7 5.3 18.7M42.7 5.3 10.7 21.3M48 8 16 24M53.3 10.7 21.3 26.7M58.7 13.3 26.7 29.3" fill="none" stroke="#a87c4f" stroke-width="1"/>
+  <path d="M8 13V18.5M56 14V19" fill="none" stroke="#69492f" stroke-width="3" stroke-linecap="round"/>
+  <path d="M8 12.6h.01M56 13.6h.01" fill="none" stroke="#f6ebc8" stroke-width="3" stroke-linecap="round"/>
+</svg>

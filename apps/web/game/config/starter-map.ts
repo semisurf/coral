@@ -3,7 +3,15 @@ import type { Building } from "./buildings";
 import { OBJECT_RESOURCES } from "./resources";
 
 export type TerrainType =
-  "water" | "sand" | "grass" | "forest" | "rock" | "metal" | "circuit";
+  | "water"
+  | "sand"
+  | "grass"
+  | "forest"
+  | "rock"
+  | "metal"
+  | "circuit"
+  | "dock"
+  | "dock-metal";
 export type ObjectType =
   | "tree-pine"
   | "tree-round"
@@ -34,6 +42,8 @@ export interface Tile {
   readonly object?: MapObject;
   readonly regrowth?: Regrowth;
   readonly building?: Building;
+  /** Whether robots can charge beside it. A charger fills the tile. */
+  readonly hasCharger?: boolean;
 }
 
 export interface TerrainMap extends MapSize {
@@ -51,6 +61,9 @@ const terrainSymbols: Readonly<Record<string, Tile>> = {
   m: { terrain: "metal", height: 1 },
   M: { terrain: "metal", height: 2 },
   c: { terrain: "circuit", height: 3 },
+  C: { terrain: "circuit", height: 3, hasCharger: true },
+  d: { terrain: "dock", height: 1 },
+  D: { terrain: "dock-metal", height: 1 },
 };
 
 const objectSymbols: Readonly<Record<string, ObjectType | undefined>> = {
@@ -120,7 +133,7 @@ const natureIsland = {
     "~~..ggffggg..~~..~~~",
     "~~~.gffffggg....g.~~",
     "~~~..gffgggggggg..~~",
-    "~~~~..ggggggggg..~~~",
+    "~~~~..ggggggggg..dd~",
     "~~~~~...ggggg...~~~~",
     "~~~~~~~~.....~~~~~~~",
     "~~~~~~~~~~~~~~~~~~~~",
@@ -159,11 +172,11 @@ const futureIsland = {
     "~~~mMMMMMMMMMm~~~~",
     "~~~mMMcccccMMmm~~~",
     "~~mMMMcccccMMMm~~~",
-    "~~mMMMcccccMMMm~~~",
+    "~~mMMMccCccMMMm~~~",
     "~~mMMMcccccMMMm~~~",
     "~~mMMMcccccMMMm~~~",
     "~~~mMMMMMMMMMm~~~~",
-    "~~~mMMMMMMMMMm~~~~",
+    "~DDmMMMMMMMMMm~~~~",
     "~~~~mmMMMMMmm~~~~~",
     "~~~~~~mmmmm~~~~~~~",
     "~~~~~~~~~~~~~~~~~~",

@@ -1,5 +1,4 @@
 import { OBJECT_RESOURCES } from "../config/resources";
-import { UNIT_DIETS } from "../config/units";
 import type { TilePosition } from "../types/position";
 import { findPathBeside } from "../world/navigation/find-path";
 import type { WorldState } from "../world/state/world-state";
@@ -18,9 +17,10 @@ export function gatherResource(
   const tile = state.map.tiles[target.row]?.[target.column];
   if (!tile) return { ok: false, error: "off-map" };
   if (!tile.object) return { ok: false, error: "nothing-to-gather" };
-  // What it lives on is always allowed, or a weak unit could never recover.
+  // Food is always allowed, or a starving settler could never recover.
   const { resource } = OBJECT_RESOURCES[tile.object.type];
-  if (unit.health === 0 && resource !== UNIT_DIETS[unit.type]) {
+  const isMeal = unit.type === "settler" && resource === "food";
+  if (unit.satiety === 0 && !isMeal) {
     return { ok: false, error: "too-weak" };
   }
 

@@ -5,7 +5,7 @@ import type { BuildingType } from "@/game/config/buildings";
 
 const hints: Record<BuildingType, string> = {
   house: "Click empty land to place the house.",
-  boat: "Click water beside a beach to place the boat.",
+  boat: "Click the water beside a port to place the boat.",
 };
 
 interface PlacementHintProps {

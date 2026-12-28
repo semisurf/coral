@@ -1,4 +1,4 @@
-import type { Unit } from "../types/unit";
+import type { Civilisation, Unit } from "../types/unit";
 import { BUILDING_TYPES, type BuildingType } from "./buildings";
 import type { ObjectType, TerrainType } from "./starter-map";
 
@@ -10,6 +10,8 @@ const terrainTypes: readonly TerrainType[] = [
   "rock",
   "metal",
   "circuit",
+  "dock",
+  "dock-metal",
 ];
 export type MarkerType = "tile-hover" | "tile-selected" | "move-target";
 
@@ -18,6 +20,7 @@ const markerTypes: readonly MarkerType[] = [
   "tile-selected",
   "move-target",
 ];
+const civilisations: readonly Civilisation[] = ["humans", "robots"];
 const unitTypes: readonly Unit["type"][] = ["settler", "robot"];
 
 interface ObjectArtwork {
@@ -46,8 +49,13 @@ export const objectKey = (object: ObjectType) => objectArtwork[object].full;
 export const regrowthKey = (object: ObjectType) => objectArtwork[object].spent;
 export const markerKey = (marker: MarkerType) => `markers/${marker}`;
 export const unitKey = (unit: Unit["type"]) => `units/${unit}`;
-export const buildingKey = (building: BuildingType, isFinished: boolean) =>
-  `buildings/${building}${isFinished ? "" : "-site"}`;
+export const CHARGER_KEY = "future/charger";
+export const buildingKey = (
+  building: BuildingType,
+  owner: Civilisation,
+  isFinished: boolean,
+) =>
+  `buildings/${owner === "robots" ? "robot-" : ""}${building}${isFinished ? "" : "-site"}`;
 
 /** Every texture the game loads. A key is also its path in public/assets. */
 export const ASSET_KEYS: readonly string[] = [
@@ -57,8 +65,11 @@ export const ASSET_KEYS: readonly string[] = [
   ),
   ...markerTypes.map(markerKey),
   ...unitTypes.map(unitKey),
-  ...BUILDING_TYPES.flatMap((type) => [
-    buildingKey(type, true),
-    buildingKey(type, false),
-  ]),
+  CHARGER_KEY,
+  ...BUILDING_TYPES.flatMap((type) =>
+    civilisations.flatMap((owner) => [
+      buildingKey(type, owner, true),
+      buildingKey(type, owner, false),
+    ]),
+  ),
 ];

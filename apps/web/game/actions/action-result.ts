@@ -10,8 +10,10 @@ export type ActionError =
   | "limit-reached"
   | "too-weak"
   | "needs-land"
-  | "needs-water"
-  | "no-shore";
+  | "needs-port"
+  | "blocks-port"
+  | "not-yours"
+  | "cannot-charge";
 
 /** A refused action changes nothing in the world. */
 export type ActionResult =

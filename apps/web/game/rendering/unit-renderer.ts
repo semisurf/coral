@@ -58,7 +58,7 @@ export function placeUnit(
 
 /** Ticks of work a unit has done, which drives its working animation. */
 function getWorkTicks({ task }: Unit, map: TerrainMap): number {
-  if (!task) return 0;
+  if (!task || task.kind === "charge") return 0;
   if (task.kind === "gather") return task.ticks;
   return map.tiles[task.tile.row][task.tile.column].building?.progress ?? 0;
 }
@@ -81,7 +81,8 @@ export class UnitRenderer {
           ? (unit.stepTicks + tickProgress) / TICKS_PER_TILE
           : (getWorkTicks(unit, map) + tickProgress) / TICKS_PER_RESOURCE;
       const isSailing = isWater(this.map, unit.tile);
-      const isBusy = !isSailing && (unit.path.length > 0 || unit.task);
+      const isWorking = unit.task && unit.task.kind !== "charge";
+      const isBusy = !isSailing && (unit.path.length > 0 || isWorking);
       const bob = isBusy
         ? Math.abs(Math.sin(stepProgress * Math.PI * 2)) * BOB_HEIGHT
         : 0;
@@ -106,7 +107,7 @@ export class UnitRenderer {
     let image = this.boats.get(unit.id);
     if (!image) {
       image = this.scene.add
-        .image(0, 0, buildingKey("boat", true))
+        .image(0, 0, buildingKey("boat", unit.civilisation, true))
         .setOrigin(0.5, 1)
         .setScale(1 / ASSET_SCALE);
       this.boats.set(unit.id, image);

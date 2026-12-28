@@ -8,7 +8,7 @@ interface NeedMeterProps {
   className: string;
 }
 
-/** Bar for a settler's health or hunger. */
+/** Bar for a settler's hunger or a robot's charge. */
 export function NeedMeter({ label, value, className }: NeedMeterProps) {
   return (
     <span className="flex h-full items-center gap-2">

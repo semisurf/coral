@@ -2,6 +2,7 @@ import type * as Phaser from "phaser";
 import {
   ASSET_SCALE,
   buildingKey,
+  CHARGER_KEY,
   objectKey,
   regrowthKey,
 } from "../config/assets";
@@ -31,14 +32,18 @@ function getAppearance({
   object,
   building,
   regrowth,
+  hasCharger,
 }: Tile): Appearance | undefined {
   if (building) {
     return {
-      texture: buildingKey(building.type, isFinished(building)),
+      texture: buildingKey(building.type, building.owner, isFinished(building)),
       footOffset: BUILDING_FOOT_OFFSET,
       // Units step into boats, so they are drawn in front of them.
       depth: building.type === "boat" ? 0.3 : 0.5,
     };
+  }
+  if (hasCharger) {
+    return { texture: CHARGER_KEY, footOffset: FOOT_OFFSET, depth: 0.5 };
   }
   if (object) {
     return {
@@ -58,7 +63,7 @@ function getAppearance({
   return undefined;
 }
 
-/** Draws everything that stands on a tile: nature objects and buildings. */
+/** Draws everything that stands on a tile: objects, buildings and chargers. */
 export class ObjectRenderer {
   private readonly rendered = new Map<string, RenderedObject>();
   private map?: TerrainMap;

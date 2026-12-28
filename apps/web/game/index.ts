@@ -10,6 +10,7 @@ import { BootScene } from "./scenes/boot";
 import { PreloadScene } from "./scenes/preload";
 import { WorldScene } from "./scenes/world";
 import { createBuildingSystem } from "./systems/building-system";
+import { createChargingSystem } from "./systems/charging-system";
 import { createGatheringSystem } from "./systems/gathering-system";
 import { createHungerSystem } from "./systems/hunger-system";
 import { createMovementSystem } from "./systems/movement-system";
@@ -38,6 +39,7 @@ export function createGame(parent: HTMLElement): GameHandle {
       createBuildingSystem(world),
       createSettlementSystem(world),
       createRegrowthSystem(world),
+      createChargingSystem(world),
       createHungerSystem(world),
     ],
   });
