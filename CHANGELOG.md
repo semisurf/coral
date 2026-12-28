@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Turborepo and pnpm workspace configuration.
 - Isometric Nature island on the World page, with raised terrain, trees and rocks.
 - Pan, zoom, pause and speed controls.
+- Tile selection with a hover highlight and a details panel.
 - Shared interface components in `apps/web/components/common`.
 - Original terrain, nature and marker artwork in `apps/web/public/assets`.
 - Fixed-timestep simulation engine with seeded random numbers.

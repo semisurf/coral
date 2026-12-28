@@ -5,11 +5,13 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { IconButton } from "@/components/common/icon-button";
 import { Panel } from "@/components/common/panel";
+import { TileInfo } from "@/components/common/tile-info";
 import { TimeControls } from "@/components/common/time-controls";
 import { ZoomControls } from "@/components/common/zoom-controls";
 import type { GameHandle } from "@/game";
 import { SIMULATION_SPEEDS } from "@/game/config/simulation";
 import type { Engine } from "@/game/core/engine";
+import type { TileSelection } from "@/game/input/selection";
 
 const ZOOM_STEP = 1.25;
 
@@ -63,6 +65,7 @@ export function WorldView() {
           <p role="alert">The world could not start. Reload to try again.</p>
         )}
       </Panel>
+      {game && <SelectedTileInfo selection={game.selection} />}
       <ZoomControls
         className="absolute right-4 bottom-4"
         disabled={!game}
@@ -70,9 +73,26 @@ export function WorldView() {
         onZoomOut={() => game?.zoomBy(1 / ZOOM_STEP)}
       />
       <Panel className="pointer-events-none absolute bottom-4 left-4 hidden px-3 text-xs text-muted-foreground sm:flex">
-        Drag, arrow keys or WASD to move. Scroll or + and − to zoom.
+        Drag, arrow keys or WASD to move. Scroll or + and − to zoom. Click a
+        tile for details.
       </Panel>
     </main>
+  );
+}
+
+function SelectedTileInfo({ selection }: { selection: TileSelection }) {
+  const tile = useSyncExternalStore(
+    selection.subscribe,
+    selection.getSnapshot,
+    selection.getSnapshot,
+  );
+  return (
+    <div
+      aria-live="polite"
+      className="absolute bottom-4 left-4 sm:top-4 sm:right-4 sm:bottom-auto sm:left-auto"
+    >
+      {tile && <TileInfo tile={tile} onClose={selection.clear} />}
+    </div>
   );
 }
 

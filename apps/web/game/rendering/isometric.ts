@@ -4,6 +4,8 @@ export const TILE_WIDTH = 64;
 export const TILE_HEIGHT = 32;
 /** Pixels between one ground level and the next. */
 export const LEVEL_HEIGHT = 8;
+/** Level the sides reach down to at the edge of the map. */
+export const EDGE_LEVEL = -2;
 
 /** Returns the centre of a tile at ground level 0 in world space. */
 export function tileToWorld({ column, row }: TilePosition): WorldPoint {
