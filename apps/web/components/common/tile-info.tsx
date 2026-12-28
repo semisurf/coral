@@ -1,5 +1,7 @@
+import { buildingLabels } from "@/components/common/build-menu";
 import { DetailsPanel } from "@/components/common/details-panel";
 import { resourceLabels } from "@/components/common/resource-icon";
+import { BUILDINGS, isFinished, type Building } from "@/game/config/buildings";
 import { NATURE_RESOURCES } from "@/game/config/resources";
 import type { NatureType, TerrainType, Tile } from "@/game/config/starter-map";
 
@@ -19,6 +21,13 @@ const objectLabels: Record<NatureType, string> = {
   "rock-large": "Large rock",
 };
 
+function describeBuilding(building: Building): string {
+  const label = buildingLabels[building.type];
+  if (isFinished(building)) return label;
+  const done = building.progress / BUILDINGS[building.type].ticks;
+  return `${label}, ${Math.floor(done * 100)}% built`;
+}
+
 interface TileInfoProps {
   tile: Tile;
   onClose: () => void;
@@ -26,13 +35,15 @@ interface TileInfoProps {
 
 /** Details of the selected tile. */
 export function TileInfo({ tile, onClose }: TileInfoProps) {
-  const { object } = tile;
+  const { object, building } = tile;
   return (
     <DetailsPanel
       title={terrainLabels[tile.terrain]}
       details={[
         ["Height", tile.height],
-        ["Object", object ? objectLabels[object.type] : "None"],
+        building
+          ? ["Building", describeBuilding(building)]
+          : ["Object", object ? objectLabels[object.type] : "None"],
         ...(object
           ? [
               [

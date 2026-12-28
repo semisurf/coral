@@ -1,13 +1,18 @@
 import * as Phaser from "phaser";
+import { continueBuilding } from "../actions/continue-building";
 import { gatherResource } from "../actions/gather-resource";
 import { moveUnit } from "../actions/move-unit";
+import { canPlaceBuilding, placeBuilding } from "../actions/place-building";
+import type { ActionResult } from "../actions/action-result";
 import { CameraController } from "../camera/camera-controller";
+import { isFinished } from "../config/buildings";
 import type { Engine } from "../core/engine";
 import { createKeyboardInput } from "../input/keyboard-input";
 import { bindPointerInput } from "../input/pointer-input";
 import type { Selection } from "../input/selection";
 import { clampToMap, mapCenter } from "../rendering/isometric";
 import { ObjectRenderer } from "../rendering/object-renderer";
+import { PlacementPreview } from "../rendering/placement-preview";
 import { renderTerrain } from "../rendering/terrain-renderer";
 import { TileMarker } from "../rendering/tile-marker";
 import { pickTile } from "../rendering/tile-picker";
@@ -31,6 +36,8 @@ export class WorldScene extends Phaser.Scene {
   private unitRenderer?: UnitRenderer;
   private markers?: Markers;
   private objectRenderer?: ObjectRenderer;
+  private preview?: PlacementPreview;
+  private hoveredTile?: TilePosition;
   private isMouseOver = false;
   private lastHoverView = "";
 
@@ -45,7 +52,8 @@ export class WorldScene extends Phaser.Scene {
   create(): void {
     const { map } = this.world.getSnapshot();
     renderTerrain(this, map);
-    this.objectRenderer = new ObjectRenderer(this, map);
+    this.objectRenderer = new ObjectRenderer(this);
+    this.preview = new PlacementPreview(this);
     this.unitRenderer = new UnitRenderer(this, map);
     this.markers = {
       hover: new TileMarker(this, "tile-hover", map),
@@ -93,12 +101,13 @@ export class WorldScene extends Phaser.Scene {
     this.updateKeyboard?.(deltaMs);
     // Phaser smooths deltaMs, which would make the simulation clock drift.
     this.engine.advance(Math.max(0, this.game.loop.rawDelta));
-    const { map, units } = this.world.getSnapshot();
-    this.unitRenderer?.update(units, this.engine.tickProgress);
-    // The object under the pointer may have gone, so look again.
-    if (this.objectRenderer?.update(map)) this.lastHoverView = "";
+    const state = this.world.getSnapshot();
+    this.unitRenderer?.update(state, this.engine.tickProgress);
+    // The object under the pointer may have changed, so look again.
+    if (this.objectRenderer?.update(state.map)) this.lastHoverView = "";
     this.updateHover();
     this.updateSelection();
+    this.updatePreview();
   }
 
   /** Runs every frame, because the map can move under a still pointer. */
@@ -110,8 +119,23 @@ export class WorldScene extends Phaser.Scene {
       : "none";
     if (view === this.lastHoverView) return;
     this.lastHoverView = view;
-    this.markers?.hover.showOnTile(
-      this.isMouseOver ? this.tileAt(this.toWorld(x, y)) : undefined,
+    this.hoveredTile = this.isMouseOver
+      ? this.tileAt(this.toWorld(x, y))
+      : undefined;
+    this.markers?.hover.showOnTile(this.hoveredTile);
+  }
+
+  /** Runs every frame, because the world can change under a still pointer. */
+  private updatePreview(): void {
+    const selected = this.selection.getSnapshot();
+    const tile = this.hoveredTile;
+    if (selected?.kind !== "placement" || !tile) return this.preview?.hide();
+    const { unitId, building } = selected;
+    this.preview?.show(
+      building,
+      tile,
+      this.world.getSnapshot().map.tiles[tile.row][tile.column].height,
+      canPlaceBuilding(this.world, unitId, building, tile),
     );
   }
 
@@ -120,11 +144,11 @@ export class WorldScene extends Phaser.Scene {
     const { selected: marker, target } = this.markers;
     const selected = this.selection.getSnapshot();
     const unit =
-      selected?.kind === "unit"
+      selected && selected.kind !== "tile"
         ? this.world.getUnit(selected.unitId)
         : undefined;
 
-    target.showOnTile(unit?.gathering?.tile ?? unit?.path.at(-1));
+    target.showOnTile(unit?.task?.tile ?? unit?.path.at(-1));
     if (unit) {
       const { ground, depth } = placeUnit(
         unit,
@@ -137,10 +161,22 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  /** Selects a unit or tile, or gives the selected unit an order. */
+  /** Selects a unit or tile, gives an order or places a building. */
   private handleClick(screenX: number, screenY: number): void {
     const point = this.toWorld(screenX, screenY);
     const selected = this.selection.getSnapshot();
+    if (selected?.kind === "placement") {
+      const site = this.tileAt(point);
+      if (!site) return;
+      const { unitId, building } = selected;
+      const result = placeBuilding(this.world, unitId, building, site);
+      return this.selection.select(
+        result.ok
+          ? { kind: "unit", unitId }
+          : { ...selected, orderError: result.error },
+      );
+    }
+
     // Units are small, so be generous, but not when that could block an order.
     const margin = selected?.kind === "unit" ? 0 : UNIT_CLICK_MARGIN;
     const unitId = this.unitRenderer?.unitAt(point, margin);
@@ -152,15 +188,23 @@ export class WorldScene extends Phaser.Scene {
     if (selected?.kind !== "unit") {
       return this.selection.select({ kind: "tile", tile });
     }
-    const { object } =
-      this.world.getSnapshot().map.tiles[tile.row][tile.column];
-    const giveOrder = object ? gatherResource : moveUnit;
-    const result = giveOrder(this.world, selected.unitId, tile);
+    const result = this.giveOrder(selected.unitId, tile);
     this.selection.select({
       kind: "unit",
       unitId: selected.unitId,
       orderError: result.ok ? undefined : result.error,
     });
+  }
+
+  /** The order depends on what is on the tile. */
+  private giveOrder(unitId: string, tile: TilePosition): ActionResult {
+    const { object, building } =
+      this.world.getSnapshot().map.tiles[tile.row][tile.column];
+    if (object) return gatherResource(this.world, unitId, tile);
+    if (building && !isFinished(building)) {
+      return continueBuilding(this.world, unitId, tile);
+    }
+    return moveUnit(this.world, unitId, tile);
   }
 
   private toWorld(screenX: number, screenY: number): WorldPoint {

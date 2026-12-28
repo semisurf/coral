@@ -1,4 +1,5 @@
 import type { MapSize } from "../types/position";
+import type { Building } from "./buildings";
 import { NATURE_RESOURCES } from "./resources";
 
 export type TerrainType = "water" | "sand" | "grass" | "forest" | "rock";
@@ -16,6 +17,7 @@ export interface Tile {
   /** Ground level in whole steps. Water is 0. */
   readonly height: number;
   readonly object?: NatureObject;
+  readonly building?: Building;
 }
 
 export interface TerrainMap extends MapSize {

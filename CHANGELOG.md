@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Turborepo and pnpm workspace configuration.
 - Isometric Nature island on the World page, with raised terrain, trees and rocks.
 - Pan, zoom, pause and speed controls.
+- Build menu with a house for land and a boat for sailing on water.
 - Gathering of wood, stone and food from trees, rocks and bushes.
 - A Human settler who walks to a chosen tile, around water, cliffs and objects.
 - Tile selection with a hover highlight.

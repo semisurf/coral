@@ -1,23 +1,28 @@
+import { isFinished } from "../../config/buildings";
 import type { TerrainMap, Tile } from "../../config/starter-map";
 import { MAX_CLIMB } from "../../config/units";
 import type { TilePosition } from "../../types/position";
 import type { Unit } from "../../types/unit";
 
-export type TileBlocker = "water" | "occupied";
-
-/** Returns why nobody can stand on a tile, or undefined if they can. */
-export function getBlocker(tile: Tile): TileBlocker | undefined {
-  if (tile.terrain === "water") return "water";
-  if (tile.object) return "occupied";
-  return undefined;
+/** Whether an object or building fills a tile. A finished boat can be boarded. */
+export function isOccupied({ object, building }: Tile): boolean {
+  if (object) return true;
+  return (
+    building !== undefined &&
+    !(building.type === "boat" && isFinished(building))
+  );
 }
 
 export function isSameTile(a: TilePosition, b: TilePosition): boolean {
   return a.column === b.column && a.row === b.row;
 }
 
+export function isWater(map: TerrainMap, tile: TilePosition): boolean {
+  return map.tiles[tile.row][tile.column].terrain === "water";
+}
+
 /** Whether two tiles share an edge and are close enough in height to cross. */
-export function isWithinReach(
+function isWithinReach(
   map: TerrainMap,
   a: TilePosition,
   b: TilePosition,
@@ -29,6 +34,22 @@ export function isWithinReach(
   return distance === 1 && climb <= MAX_CLIMB;
 }
 
+/**
+ * Whether a unit can take a step. Units walk on land, get on water only by
+ * boarding a boat, and then sail until they step ashore.
+ */
+export function canStep(
+  map: TerrainMap,
+  from: TilePosition,
+  to: TilePosition,
+): boolean {
+  const tile = map.tiles[to.row][to.column];
+  if (isOccupied(tile) || !isWithinReach(map, from, to)) return false;
+  if (tile.terrain !== "water") return true;
+  const hasBoat = tile.building !== undefined;
+  return isWater(map, from) ? !hasBoat : hasBoat;
+}
+
 const directions = [
   { column: 1, row: 0 },
   { column: 0, row: 1 },
@@ -36,15 +57,21 @@ const directions = [
   { column: 0, row: -1 },
 ] as const;
 
+interface PathGoal {
+  readonly isGoal: (tile: TilePosition) => boolean;
+  /** Whether the route may board boats on the way. */
+  readonly canBoard: boolean;
+}
+
 /**
- * Finds a shortest walkable route to the nearest goal, without the starting
- * tile. Returns undefined if there is none. Every step costs the same, so a
+ * Finds a shortest route to the nearest goal, without the starting tile.
+ * Returns undefined if there is none. Every step costs the same, so a
  * breadth-first search is enough.
  */
 export function findPath(
   map: TerrainMap,
   from: TilePosition,
-  isGoal: (tile: TilePosition) => boolean,
+  { isGoal, canBoard }: PathGoal,
 ): TilePosition[] | undefined {
   const indexOf = ({ column, row }: TilePosition) => row * map.columns + column;
   const cameFrom = new Map<number, TilePosition | null>([
@@ -71,9 +98,10 @@ export function findPath(
         column: current.column + direction.column,
         row: current.row + direction.row,
       };
-      const tile = map.tiles[next.row]?.[next.column];
-      if (!tile || cameFrom.has(indexOf(next)) || getBlocker(tile)) continue;
-      if (!isWithinReach(map, current, next)) continue;
+      if (!map.tiles[next.row]?.[next.column]) continue;
+      if (cameFrom.has(indexOf(next)) || !canStep(map, current, next)) continue;
+      const isBoarding = isWater(map, next) && !isWater(map, current);
+      if (isBoarding && !canBoard) continue;
       cameFrom.set(indexOf(next), current);
       queue.push(next);
     }
@@ -82,15 +110,27 @@ export function findPath(
 }
 
 /**
- * Finds a new path for a unit that may already be walking. A unit between two
+ * Finds a new path for a unit that may already be moving. A unit between two
  * tiles finishes that step before it turns.
  */
 export function findUnitPath(
   map: TerrainMap,
   unit: Unit,
-  isGoal: (tile: TilePosition) => boolean,
+  goal: PathGoal,
 ): TilePosition[] | undefined {
   const currentStep = unit.path.slice(0, unit.stepTicks > 0 ? 1 : 0);
-  const route = findPath(map, currentStep[0] ?? unit.tile, isGoal);
+  const route = findPath(map, currentStep[0] ?? unit.tile, goal);
   return route && [...currentStep, ...route];
+}
+
+/** Finds a path to land next to a tile, from where a unit can work on it. */
+export function findPathBeside(
+  map: TerrainMap,
+  unit: Unit,
+  target: TilePosition,
+): TilePosition[] | undefined {
+  return findUnitPath(map, unit, {
+    isGoal: (tile) => !isWater(map, tile) && isWithinReach(map, tile, target),
+    canBoard: false,
+  });
 }

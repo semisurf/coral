@@ -1,11 +1,18 @@
 import type * as Phaser from "phaser";
-import { ASSET_SCALE, unitKey } from "../config/assets";
+import { ASSET_SCALE, buildingKey, unitKey } from "../config/assets";
 import { TICKS_PER_RESOURCE } from "../config/resources";
 import type { TerrainMap } from "../config/starter-map";
 import { TICKS_PER_TILE } from "../config/units";
 import type { WorldPoint } from "../types/position";
 import type { Unit } from "../types/unit";
-import { FOOT_OFFSET, tileDepth, tileSurface } from "./isometric";
+import { isWater } from "../world/navigation/find-path";
+import type { WorldSnapshot } from "../world/state/world-state";
+import {
+  BUILDING_FOOT_OFFSET,
+  FOOT_OFFSET,
+  tileDepth,
+  tileSurface,
+} from "./isometric";
 
 const BOB_HEIGHT = 1.5;
 
@@ -49,23 +56,32 @@ export function placeUnit(
   };
 }
 
+/** Ticks of work a unit has done, which drives its working animation. */
+function getWorkTicks({ task }: Unit, map: TerrainMap): number {
+  if (!task) return 0;
+  if (task.kind === "gather") return task.ticks;
+  return map.tiles[task.tile.row][task.tile.column].building?.progress ?? 0;
+}
+
 /** Draws units and finds the one under a point. */
 export class UnitRenderer {
   private readonly images = new Map<string, Phaser.GameObjects.Image>();
+  private readonly boats = new Map<string, Phaser.GameObjects.Image>();
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly map: TerrainMap,
   ) {}
 
-  update(units: readonly Unit[], tickProgress: number): void {
+  update({ map, units }: WorldSnapshot, tickProgress: number): void {
     for (const unit of units) {
       const { ground, depth } = placeUnit(unit, this.map, tickProgress);
       const stepProgress =
-        unit.path.length === 0 && unit.gathering
-          ? (unit.gathering.ticks + tickProgress) / TICKS_PER_RESOURCE
-          : (unit.stepTicks + tickProgress) / TICKS_PER_TILE;
-      const isBusy = unit.path.length > 0 || unit.gathering;
+        unit.path.length > 0
+          ? (unit.stepTicks + tickProgress) / TICKS_PER_TILE
+          : (getWorkTicks(unit, map) + tickProgress) / TICKS_PER_RESOURCE;
+      const isSailing = isWater(this.map, unit.tile);
+      const isBusy = !isSailing && (unit.path.length > 0 || unit.task);
       const bob = isBusy
         ? Math.abs(Math.sin(stepProgress * Math.PI * 2)) * BOB_HEIGHT
         : 0;
@@ -73,7 +89,34 @@ export class UnitRenderer {
         .setPosition(ground.x, ground.y + FOOT_OFFSET - bob)
         // Just below the objects on tiles at the same distance.
         .setDepth(depth + 0.4);
+      if (isSailing) this.showBoat(unit, tickProgress);
+      else this.boats.get(unit.id)?.setVisible(false);
     }
+  }
+
+  /** The boat carries its unit over water, and stays put as it steps ashore. */
+  private showBoat(unit: Unit, tickProgress: number): void {
+    const next = unit.path[0];
+    const isLanding = next !== undefined && !isWater(this.map, next);
+    const { ground, depth } = placeUnit(
+      isLanding ? { ...unit, path: [] } : unit,
+      this.map,
+      tickProgress,
+    );
+    let image = this.boats.get(unit.id);
+    if (!image) {
+      image = this.scene.add
+        .image(0, 0, buildingKey("boat", true))
+        .setOrigin(0.5, 1)
+        .setScale(1 / ASSET_SCALE);
+      this.boats.set(unit.id, image);
+    }
+    // The artwork points along the columns, so mirror it to go along the rows.
+    if (next) image.setFlipX(next.row !== unit.tile.row);
+    image
+      .setPosition(ground.x, ground.y + BUILDING_FOOT_OFFSET)
+      .setDepth(depth + 0.3)
+      .setVisible(true);
   }
 
   /** Finds a unit at a point, or within a margin of it in pixels. */

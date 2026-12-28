@@ -60,7 +60,7 @@ function coversPoint(
 export function pickTile(
   point: WorldPoint,
   map: TerrainMap,
-  objects: readonly RenderedObject[],
+  objects: Iterable<RenderedObject>,
   textures: Phaser.Textures.TextureManager,
 ): TilePosition | undefined {
   let picked = pickGround(point, map);

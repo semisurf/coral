@@ -8,6 +8,8 @@ export const LEVEL_HEIGHT = 8;
 export const EDGE_LEVEL = -2;
 /** Distance from a tile centre down to the bottom edge of standing artwork. */
 export const FOOT_OFFSET = 4;
+/** The same for buildings, which fill most of their tile. */
+export const BUILDING_FOOT_OFFSET = 14;
 
 /** Returns the centre of a tile at ground level 0 in world space. */
 export function tileToWorld({ column, row }: TilePosition): WorldPoint {

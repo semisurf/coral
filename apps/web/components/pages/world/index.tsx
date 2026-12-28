@@ -2,17 +2,20 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowLeft, Backpack, Info } from "lucide-react";
+import { ArrowLeft, Backpack, Hammer, Info } from "lucide-react";
+import { BuildMenu } from "@/components/common/build-menu";
 import { DetailsPanel } from "@/components/common/details-panel";
 import { IconButton } from "@/components/common/icon-button";
 import { Inventory } from "@/components/common/inventory";
 import { OrderError } from "@/components/common/order-error";
 import { Panel } from "@/components/common/panel";
+import { PlacementHint } from "@/components/common/placement-hint";
 import { TileInfo } from "@/components/common/tile-info";
 import { TimeControls } from "@/components/common/time-controls";
 import { UnitInfo } from "@/components/common/unit-info";
 import { ZoomControls } from "@/components/common/zoom-controls";
 import type { GameHandle } from "@/game";
+import type { BuildingType } from "@/game/config/buildings";
 import { SIMULATION_SPEEDS } from "@/game/config/simulation";
 import type { Engine } from "@/game/core/engine";
 import type { Selected } from "@/game/input/selection";
@@ -80,16 +83,16 @@ export function WorldView() {
         onZoomOut={() => game?.zoomBy(1 / ZOOM_STEP)}
       />
       <Panel className="pointer-events-none absolute bottom-4 left-4 hidden px-3 text-xs text-muted-foreground sm:flex">
-        Drag, arrow keys or WASD to move. Scroll or + and − to zoom. Click a
-        tile or the settler to select it.
+        Move: Drag / WASD / Arrows · Zoom: Scroll / + − · Select: Click
       </Panel>
     </main>
   );
 }
 
-/** Info and inventory buttons, with the panels they open. */
+/** Build, info and inventory buttons, with the panels they open. */
 function SidePanels({ game }: { game: GameHandle }) {
   const { selection, world } = game;
+  const [isBuildOpen, setIsBuildOpen] = useState(false);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [isInventoryOpen, setIsInventoryOpen] = useState(false);
   const selected = useSyncExternalStore(
@@ -97,17 +100,35 @@ function SidePanels({ game }: { game: GameHandle }) {
     selection.getSnapshot,
     selection.getSnapshot,
   );
-  const { stockpile } = useSyncExternalStore(
+  const { stockpile, units } = useSyncExternalStore(
     world.subscribe,
     world.getSnapshot,
     world.getSnapshot,
   );
   const orderError =
-    selected?.kind === "unit" ? selected.orderError : undefined;
+    selected && selected.kind !== "tile" ? selected.orderError : undefined;
+
+  function startPlacement(building: BuildingType) {
+    // Without a selected unit, the first one does the work.
+    const unitId =
+      selected && selected.kind !== "tile" ? selected.unitId : units[0]?.id;
+    if (!unitId) return;
+    setIsBuildOpen(false);
+    selection.select({ kind: "placement", unitId, building });
+  }
 
   return (
     <>
       <Panel className="ml-auto gap-1">
+        <IconButton
+          label="Build"
+          tooltipSide="bottom"
+          variant={isBuildOpen ? "default" : "ghost"}
+          aria-expanded={isBuildOpen}
+          onClick={() => setIsBuildOpen(!isBuildOpen)}
+        >
+          <Hammer />
+        </IconButton>
         <IconButton
           label="Info"
           tooltipSide="bottom"
@@ -128,7 +149,22 @@ function SidePanels({ game }: { game: GameHandle }) {
         </IconButton>
       </Panel>
       <div className="flex basis-full flex-col items-end gap-2">
+        {selected?.kind === "placement" && (
+          <PlacementHint
+            building={selected.building}
+            onCancel={() =>
+              selection.select({ kind: "unit", unitId: selected.unitId })
+            }
+          />
+        )}
         {orderError && <OrderError error={orderError} />}
+        {isBuildOpen && (
+          <BuildMenu
+            items={stockpile}
+            onChoose={startPlacement}
+            onClose={() => setIsBuildOpen(false)}
+          />
+        )}
         {isInventoryOpen && (
           <Inventory
             items={stockpile}
@@ -164,7 +200,11 @@ function SelectionInfo({ selected, world, onClose }: SelectionInfoProps) {
     return <TileInfo tile={map.tiles[row][column]} onClose={onClose} />;
   }
   const unit = units.find(({ id }) => id === selected?.unitId);
-  if (unit) return <UnitInfo unit={unit} onClose={onClose} />;
+  if (unit) {
+    const { column, row } = unit.tile;
+    const isAfloat = map.tiles[row][column].terrain === "water";
+    return <UnitInfo unit={unit} isAfloat={isAfloat} onClose={onClose} />;
+  }
   return (
     <DetailsPanel
       title="Nothing selected"

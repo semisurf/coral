@@ -1,5 +1,5 @@
 import type { TilePosition } from "../types/position";
-import { findUnitPath, isWithinReach } from "../world/navigation/find-path";
+import { findPathBeside } from "../world/navigation/find-path";
 import type { WorldState } from "../world/state/world-state";
 import type { ActionResult } from "./action-result";
 
@@ -17,11 +17,13 @@ export function gatherResource(
   if (!tile) return { ok: false, error: "off-map" };
   if (!tile.object) return { ok: false, error: "nothing-to-gather" };
 
-  const path = findUnitPath(map, unit, (position) =>
-    isWithinReach(map, position, target),
-  );
+  const path = findPathBeside(map, unit, target);
   if (!path) return { ok: false, error: "unreachable" };
 
-  world.replaceUnit({ ...unit, path, gathering: { tile: target, ticks: 0 } });
+  world.replaceUnit({
+    ...unit,
+    path,
+    task: { kind: "gather", tile: target, ticks: 0 },
+  });
   return { ok: true };
 }

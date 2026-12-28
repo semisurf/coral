@@ -1,4 +1,5 @@
 import type { Unit } from "../types/unit";
+import { BUILDING_TYPES, type BuildingType } from "./buildings";
 import type { NatureType, TerrainType } from "./starter-map";
 
 const terrainTypes: readonly TerrainType[] = [
@@ -32,6 +33,8 @@ export const terrainKey = (terrain: TerrainType) => `terrain/${terrain}`;
 export const natureKey = (object: NatureType) => `nature/${object}`;
 export const markerKey = (marker: MarkerType) => `markers/${marker}`;
 export const unitKey = (unit: Unit["type"]) => `units/${unit}`;
+export const buildingKey = (building: BuildingType, isFinished: boolean) =>
+  `buildings/${building}${isFinished ? "" : "-site"}`;
 
 /** Every texture the game loads. A key is also its path in public/assets. */
 export const ASSET_KEYS: readonly string[] = [
@@ -39,4 +42,8 @@ export const ASSET_KEYS: readonly string[] = [
   ...natureTypes.map(natureKey),
   ...markerTypes.map(markerKey),
   ...unitTypes.map(unitKey),
+  ...BUILDING_TYPES.flatMap((type) => [
+    buildingKey(type, true),
+    buildingKey(type, false),
+  ]),
 ];

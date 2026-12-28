@@ -1,51 +1,88 @@
 import type * as Phaser from "phaser";
-import { ASSET_SCALE, natureKey } from "../config/assets";
-import type { TerrainMap } from "../config/starter-map";
+import { ASSET_SCALE, buildingKey, natureKey } from "../config/assets";
+import { isFinished } from "../config/buildings";
+import type { TerrainMap, Tile } from "../config/starter-map";
 import type { TilePosition } from "../types/position";
-import { FOOT_OFFSET, tileDepth, tileSurface } from "./isometric";
+import {
+  BUILDING_FOOT_OFFSET,
+  FOOT_OFFSET,
+  tileDepth,
+  tileSurface,
+} from "./isometric";
 
 export interface RenderedObject {
   readonly tile: TilePosition;
   readonly image: Phaser.GameObjects.Image;
 }
 
-/** Draws trees, bushes and rocks, standing in the middle of their tiles. */
+interface Appearance {
+  readonly texture: string;
+  readonly footOffset: number;
+  /** Above its own tile, but behind every tile further forward. */
+  readonly depth: number;
+}
+
+function getAppearance({ object, building }: Tile): Appearance | undefined {
+  if (building) {
+    return {
+      texture: buildingKey(building.type, isFinished(building)),
+      footOffset: BUILDING_FOOT_OFFSET,
+      // Units step into boats, so they are drawn in front of them.
+      depth: building.type === "boat" ? 0.3 : 0.5,
+    };
+  }
+  if (object) {
+    return {
+      texture: natureKey(object.type),
+      footOffset: FOOT_OFFSET,
+      depth: 0.5,
+    };
+  }
+  return undefined;
+}
+
+/** Draws everything that stands on a tile: nature objects and buildings. */
 export class ObjectRenderer {
-  private rendered: readonly RenderedObject[];
+  private readonly rendered = new Map<string, RenderedObject>();
+  private map?: TerrainMap;
 
-  constructor(
-    scene: Phaser.Scene,
-    private map: TerrainMap,
-  ) {
-    this.rendered = map.tiles.flatMap((tiles, row) =>
-      tiles.flatMap(({ object, height }, column) => {
-        if (!object) return [];
-        const tile = { column, row };
-        const { x, y } = tileSurface(tile, height);
-        const image = scene.add
-          .image(x, y + FOOT_OFFSET, natureKey(object.type))
-          .setOrigin(0.5, 1)
-          .setScale(1 / ASSET_SCALE)
-          // Above its own tile, but behind every tile further forward.
-          .setDepth(tileDepth(tile) + 0.5);
-        return [{ tile, image }];
-      }),
-    );
+  constructor(private readonly scene: Phaser.Scene) {}
+
+  get objects(): Iterable<RenderedObject> {
+    return this.rendered.values();
   }
 
-  get objects(): readonly RenderedObject[] {
-    return this.rendered;
-  }
-
-  /** Removes objects that are gone. Returns whether the map has changed. */
+  /** Redraws tiles that have changed. Returns whether there were any. */
   update(map: TerrainMap): boolean {
     if (map === this.map) return false;
+    const previous = this.map;
     this.map = map;
-    this.rendered = this.rendered.filter(({ tile, image }) => {
-      if (map.tiles[tile.row][tile.column].object) return true;
-      image.destroy();
-      return false;
+    map.tiles.forEach((tiles, row) => {
+      if (tiles === previous?.tiles[row]) return;
+      tiles.forEach((tile, column) => {
+        if (tile !== previous?.tiles[row][column]) {
+          this.updateTile({ column, row }, tile);
+        }
+      });
     });
     return true;
+  }
+
+  private updateTile(position: TilePosition, tile: Tile): void {
+    const key = `${position.column},${position.row}`;
+    const current = this.rendered.get(key);
+    const appearance = getAppearance(tile);
+    if (current?.image.texture.key === appearance?.texture) return;
+
+    current?.image.destroy();
+    this.rendered.delete(key);
+    if (!appearance) return;
+    const { x, y } = tileSurface(position, tile.height);
+    const image = this.scene.add
+      .image(x, y + appearance.footOffset, appearance.texture)
+      .setOrigin(0.5, 1)
+      .setScale(1 / ASSET_SCALE)
+      .setDepth(tileDepth(position) + appearance.depth);
+    this.rendered.set(key, { tile: position, image });
   }
 }

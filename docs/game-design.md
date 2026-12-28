@@ -151,7 +151,7 @@ A civilisation's type is separate from who controls it. A human player or an aut
 
 - [ ] Human player controls
 - [x] Resource gathering
-- [ ] Building construction
+- [x] Building construction
 - [ ] Settlement management
 - [ ] Civilisation management
 - [ ] Territory expansion

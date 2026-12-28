@@ -1,11 +1,15 @@
-import type { TileBlocker } from "../world/navigation/find-path";
-
 export type ActionError =
-  | TileBlocker
   | "unknown-unit"
   | "off-map"
+  | "occupied"
   | "unreachable"
-  | "nothing-to-gather";
+  | "needs-boat"
+  | "nothing-to-gather"
+  | "nothing-to-build"
+  | "cannot-afford"
+  | "needs-land"
+  | "needs-water"
+  | "no-shore";
 
 /** A refused action changes nothing in the world. */
 export type ActionResult =

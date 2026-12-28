@@ -1,7 +1,7 @@
 import type { ResourceType } from "../../config/resources";
 import type { TerrainMap } from "../../config/starter-map";
 import type { Unit } from "../../types/unit";
-import { getBlocker } from "../navigation/find-path";
+import { isOccupied } from "../navigation/find-path";
 
 export type Stockpile = Readonly<Record<ResourceType, number>>;
 
@@ -23,7 +23,7 @@ export class WorldState {
   constructor(map: TerrainMap, units: readonly Unit[]) {
     for (const { id, tile } of units) {
       const ground = map.tiles[tile.row]?.[tile.column];
-      if (!ground || getBlocker(ground)) {
+      if (!ground || ground.terrain === "water" || isOccupied(ground)) {
         throw new Error(`Unit "${id}" cannot start on this tile`);
       }
     }

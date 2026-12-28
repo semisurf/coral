@@ -2,7 +2,12 @@ import { Panel } from "@/components/common/panel";
 import type { ActionError } from "@/game/actions/action-result";
 
 const errorMessages: Record<ActionError, string> = {
-  water: "Settlers can't walk on water.",
+  "needs-boat": "The settler needs a boat to go there.",
+  "needs-land": "A house needs land.",
+  "needs-water": "A boat needs water.",
+  "no-shore": "The settler can't reach a beach next to that spot.",
+  "cannot-afford": "There aren't enough resources.",
+  "nothing-to-build": "There is nothing to build there.",
   occupied: "Something is in the way there.",
   unreachable: "There is no way to get there.",
   "off-map": "That is outside the map.",

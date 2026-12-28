@@ -1,13 +1,16 @@
 import type { TilePosition } from "../types/position";
 import {
   findUnitPath,
-  getBlocker,
+  isOccupied,
   isSameTile,
 } from "../world/navigation/find-path";
 import type { WorldState } from "../world/state/world-state";
 import type { ActionResult } from "./action-result";
 
-/** Orders a unit to walk to a tile. This ends any work it was doing. */
+/**
+ * Orders a unit to go to a tile. This ends any work it was doing. A unit on
+ * land takes a boat only when it is sent onto the water.
+ */
 export function moveUnit(
   world: WorldState,
   unitId: string,
@@ -19,14 +22,17 @@ export function moveUnit(
 
   const tile = map.tiles[target.row]?.[target.column];
   if (!tile) return { ok: false, error: "off-map" };
-  const blocker = getBlocker(tile);
-  if (blocker) return { ok: false, error: blocker };
+  if (isOccupied(tile)) return { ok: false, error: "occupied" };
 
-  const path = findUnitPath(map, unit, (position) =>
-    isSameTile(position, target),
-  );
-  if (!path) return { ok: false, error: "unreachable" };
+  const isOnWater = tile.terrain === "water";
+  const path = findUnitPath(map, unit, {
+    isGoal: (position) => isSameTile(position, target),
+    canBoard: isOnWater,
+  });
+  if (!path) {
+    return { ok: false, error: isOnWater ? "needs-boat" : "unreachable" };
+  }
 
-  world.replaceUnit({ ...unit, path, gathering: undefined });
+  world.replaceUnit({ ...unit, path, task: undefined });
   return { ok: true };
 }

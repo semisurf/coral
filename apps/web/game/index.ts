@@ -8,6 +8,7 @@ import { Selection } from "./input/selection";
 import { BootScene } from "./scenes/boot";
 import { PreloadScene } from "./scenes/preload";
 import { WorldScene } from "./scenes/world";
+import { createBuildingSystem } from "./systems/building-system";
 import { createGatheringSystem } from "./systems/gathering-system";
 import { createMovementSystem } from "./systems/movement-system";
 import { WorldState } from "./world/state/world-state";
@@ -26,7 +27,11 @@ export function createGame(parent: HTMLElement): GameHandle {
   const world = new WorldState(STARTER_MAP, STARTING_UNITS);
   const engine = new Engine({
     ...SIMULATION_CONFIG,
-    systems: [createMovementSystem(world), createGatheringSystem(world)],
+    systems: [
+      createMovementSystem(world),
+      createGatheringSystem(world),
+      createBuildingSystem(world),
+    ],
   });
   const selection = new Selection();
   const worldScene = new WorldScene(engine, world, selection);
