@@ -9,6 +9,7 @@ import { Selection } from "./input/selection";
 import { createSave, type SavedWorld, type WorldSave } from "./save/world-save";
 import { BootScene } from "./scenes/boot";
 import { PreloadScene } from "./scenes/preload";
+import { WeatherScene } from "./scenes/weather";
 import { WorldScene } from "./scenes/world";
 import { createBuildingSystem } from "./systems/building-system";
 import { createChargingSystem } from "./systems/charging-system";
@@ -69,6 +70,7 @@ export function createGame(
       new BootScene(),
       new PreloadScene(),
       worldScene,
+      new WeatherScene(engine),
     ]),
   );
 

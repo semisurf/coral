@@ -3,6 +3,7 @@ import {
   TICKS_PER_RESOURCE,
   WORKSHOP_TICKS_PER_RESOURCE,
 } from "../config/resources";
+import { getRegrownTick, getSeason, SEASON_EFFECTS } from "../config/seasons";
 import type { System } from "../core/engine";
 import type { Unit } from "../types/unit";
 import { hasFinishedBuilding } from "../world/state/count-buildings";
@@ -23,11 +24,11 @@ function gather(state: WorldSnapshot, unit: Unit, tick: number): WorldSnapshot {
   if (!object) return { ...state, units: withTask(undefined) };
 
   const ticks = task.ticks + 1;
-  const isDone =
-    ticks >= TICKS_PER_RESOURCE ||
-    (ticks >= WORKSHOP_TICKS_PER_RESOURCE &&
-      hasFinishedBuilding(state.map, "workshop", unit.civilisation));
-  if (!isDone) {
+  const ticksNeeded =
+    (hasFinishedBuilding(state.map, "workshop", unit.civilisation)
+      ? WORKSHOP_TICKS_PER_RESOURCE
+      : TICKS_PER_RESOURCE) - SEASON_EFFECTS[getSeason(tick)].gatherTicksSaved;
+  if (ticks < ticksNeeded) {
     return { ...state, units: withTask({ ...task, ticks }) };
   }
 
@@ -39,7 +40,9 @@ function gather(state: WorldSnapshot, unit: Unit, tick: number): WorldSnapshot {
   return {
     map: replaceTile(state.map, task.tile, {
       object: isEmpty ? undefined : { ...object, amount },
-      regrowth: isEmpty ? { type, readyAtTick: tick + regrowTicks } : undefined,
+      regrowth: isEmpty
+        ? { type, readyAtTick: getRegrownTick(type, tick, regrowTicks) }
+        : undefined,
     }),
     units: withTask(isEmpty ? undefined : { ...task, ticks: 0 }),
     stockpiles: {

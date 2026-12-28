@@ -4,9 +4,11 @@ import {
   buildingKey,
   objectKey,
   regrowthKey,
+  seasonalKey,
   structureKey,
 } from "../config/assets";
 import { isFinished } from "../config/buildings";
+import type { Season } from "../config/seasons";
 import type { TerrainMap, Tile } from "../config/starter-map";
 import type { TilePosition } from "../types/position";
 import {
@@ -72,6 +74,7 @@ function getAppearance({
 export class ObjectRenderer {
   private readonly rendered = new Map<string, RenderedObject>();
   private map?: TerrainMap;
+  private season?: Season;
 
   constructor(private readonly scene: Phaser.Scene) {}
 
@@ -80,33 +83,36 @@ export class ObjectRenderer {
   }
 
   /** Redraws tiles that have changed. Returns whether there were any. */
-  update(map: TerrainMap): boolean {
-    if (map === this.map) return false;
-    const previous = this.map;
+  update(map: TerrainMap, season: Season): boolean {
+    if (map === this.map && season === this.season) return false;
+    // A new season can change every tile.
+    const previous = season === this.season ? this.map : undefined;
     this.map = map;
+    this.season = season;
     map.tiles.forEach((tiles, row) => {
       if (tiles === previous?.tiles[row]) return;
       tiles.forEach((tile, column) => {
         if (tile !== previous?.tiles[row][column]) {
-          this.updateTile({ column, row }, tile);
+          this.updateTile({ column, row }, tile, season);
         }
       });
     });
     return true;
   }
 
-  private updateTile(position: TilePosition, tile: Tile): void {
+  private updateTile(position: TilePosition, tile: Tile, season: Season): void {
     const key = `${position.column},${position.row}`;
     const current = this.rendered.get(key);
     const appearance = getAppearance(tile);
-    if (current?.image.texture.key === appearance?.texture) return;
+    const texture = appearance && seasonalKey(appearance.texture, season);
+    if (current?.image.texture.key === texture) return;
 
     current?.image.destroy();
     this.rendered.delete(key);
-    if (!appearance) return;
+    if (!appearance || !texture) return;
     const { x, y } = tileSurface(position, tile.height);
     const image = this.scene.add
-      .image(x, y + appearance.footOffset, appearance.texture)
+      .image(x, y + appearance.footOffset, texture)
       .setOrigin(0.5, 1)
       .setScale(1 / ASSET_SCALE)
       .setDepth(tileDepth(position) + appearance.depth);

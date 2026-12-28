@@ -1,5 +1,6 @@
 import type { Civilisation, Unit } from "../types/unit";
 import { BUILDING_TYPES, BUILDINGS, type BuildingType } from "./buildings";
+import { SEASONS, type Season } from "./seasons";
 import type { ObjectType, StructureType, TerrainType } from "./starter-map";
 
 const terrainTypes: readonly TerrainType[] = [
@@ -50,6 +51,25 @@ const objectArtwork: Readonly<Record<ObjectType, ObjectArtwork>> = {
   "power-core": { full: "future/power-core", spent: "future/energy-spent" },
 };
 
+/** Artwork that looks different in some seasons. */
+const seasonalArtwork: Readonly<Partial<Record<string, readonly Season[]>>> = {
+  "terrain/grass": ["spring", "autumn", "winter"],
+  "terrain/forest": ["spring", "autumn", "winter"],
+  "terrain/sand": ["winter"],
+  "terrain/rock": ["winter"],
+  "terrain/pavement": ["winter"],
+  "terrain/metal": ["winter"],
+  "nature/tree-round": ["spring", "autumn", "winter"],
+  "nature/tree-pine": ["winter"],
+  "nature/bush": ["autumn", "winter"],
+  "buildings/house": ["winter"],
+  "buildings/farm": ["winter"],
+  "buildings/workshop": ["winter"],
+};
+
+type WeatherType = "rain" | "leaf" | "snowflake";
+const weatherTypes: readonly WeatherType[] = ["rain", "leaf", "snowflake"];
+
 /** SVGs are drawn at this multiple of their size, so they stay sharp zoomed in. */
 export const ASSET_SCALE = 2;
 
@@ -71,6 +91,12 @@ export const buildingKey = (
 ) =>
   `buildings/${owner === "robots" ? "robot-" : ""}${building}${isFinished ? "" : "-site"}`;
 
+export const weatherKey = (weather: WeatherType) => `weather/${weather}`;
+
+/** The texture to use in a season instead of the usual one, if it has its own. */
+export const seasonalKey = (key: string, season: Season) =>
+  seasonalArtwork[key]?.includes(season) ? `${key}-${season}` : key;
+
 /** Every texture the game loads. A key is also its path in public/assets. */
 export const ASSET_KEYS: readonly string[] = [
   ...terrainTypes.map(terrainKey),
@@ -83,6 +109,12 @@ export const ASSET_KEYS: readonly string[] = [
   unitKey({ type: "settler", civilisation: "hybrids" }),
   unitKey({ type: "robot", civilisation: "hybrids" }),
   ...Object.values(structureArtwork),
+  ...weatherTypes.map(weatherKey),
+  ...Object.keys(seasonalArtwork).flatMap((key) =>
+    SEASONS.map((season) => seasonalKey(key, season)).filter(
+      (seasonal) => seasonal !== key,
+    ),
+  ),
   ...BUILDING_TYPES.flatMap((type) =>
     builders
       .filter((owner) => BUILDINGS[type].cost[owner])

@@ -8,6 +8,24 @@
 
 The first playable map holds a Nature island, a Future island to the east, and a city island to the north that humans and robots share. They share one world. Each island has one port, and boats can only be built, boarded, parked and landed there. The city has a market that swaps metal and energy for food, wood or stone at fixed rates. Each civilisation can have up to three houses and one boat. Humans can also build a farm, which grows food, and a workshop, which makes gathering faster.
 
+## Seasons
+
+Each season lasts five minutes at normal speed, and a new world starts in spring. The season follows from the simulation clock and affects every civilisation alike.
+
+| Season | Effect                                                             |
+| ------ | ------------------------------------------------------------------ |
+| Spring | Trees and bushes come back twice as fast                           |
+| Summer | Everyone gathers faster                                            |
+| Autumn | Farms give double food                                             |
+| Winter | Farms rest, bushes do not come back and settlers get hungry faster |
+
+Frozen water, droughts and longer summer days are part of the full design below, but are not in the game yet.
+
+- **Spring:** Blooming vegetation, rainfall, increased resource regeneration and agricultural growth.
+- **Summer:** Higher temperatures, longer daylight, increased productivity and potential droughts.
+- **Autumn:** Changing foliage, crop harvesting, falling temperatures and resource stockpiling.
+- **Winter:** Snowfall, frozen water, reduced agricultural production and increased survival demands.
+
 ## World Simulation Requirements
 
 - Procedurally generated terrain and environments.

@@ -51,7 +51,6 @@ export const BUILDINGS: Readonly<Record<BuildingType, BuildingConfig>> = {
 
 /** Ticks between two harvests of a farm. */
 export const HARVEST_TICKS = 200;
-export const FOOD_PER_HARVEST = 1;
 
 export interface Building {
   readonly type: BuildingType;

@@ -11,6 +11,7 @@ import { OrderError } from "@/components/common/order-error";
 import { Panel } from "@/components/common/panel";
 import { PlacementHint } from "@/components/common/placement-hint";
 import { SaveNotice } from "@/components/common/save-notice";
+import { SeasonDisplay } from "@/components/common/season-display";
 import { StartAgainPanel } from "@/components/common/start-again-panel";
 import { TileInfo } from "@/components/common/tile-info";
 import { TimeControls } from "@/components/common/time-controls";
@@ -373,7 +374,7 @@ function SelectionInfo({ selected, world, onClose }: SelectionInfoProps) {
 }
 
 function ClockControls({ engine }: { engine: Engine }) {
-  const { status, speed } = useSyncExternalStore(
+  const { status, speed, tick } = useSyncExternalStore(
     engine.subscribe,
     engine.getSnapshot,
     engine.getSnapshot,
@@ -381,13 +382,16 @@ function ClockControls({ engine }: { engine: Engine }) {
   const isPaused = status === "paused";
 
   return (
-    <TimeControls
-      isPaused={isPaused}
-      speed={speed}
-      speeds={SIMULATION_SPEEDS}
-      disabled={!isPaused && status !== "running"}
-      onPausedChange={(paused) => (paused ? engine.pause() : engine.resume())}
-      onSpeedChange={engine.setSpeed}
-    />
+    <>
+      <TimeControls
+        isPaused={isPaused}
+        speed={speed}
+        speeds={SIMULATION_SPEEDS}
+        disabled={!isPaused && status !== "running"}
+        onPausedChange={(paused) => (paused ? engine.pause() : engine.resume())}
+        onSpeedChange={engine.setSpeed}
+      />
+      <SeasonDisplay tick={tick} />
+    </>
   );
 }

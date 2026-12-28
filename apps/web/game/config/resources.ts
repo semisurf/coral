@@ -13,7 +13,7 @@ interface ObjectResource {
   readonly resource: ResourceType;
   /** How much a full object holds. */
   readonly amount: number;
-  /** Ticks until it comes back after running out. */
+  /** Ticks until it comes back after running out. Seasons change this. */
   readonly regrowTicks: number;
 }
 

@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import {
   BUILDING_TYPES,
   BUILDINGS,
-  FOOD_PER_HARVEST,
   HARVEST_TICKS,
   type BuildingType,
 } from "@/game/config/buildings";
@@ -31,7 +30,7 @@ export const buildingLabels: Record<BuildingType, string> = {
 
 const descriptions: Record<BuildingType, string> = {
   house: `Brings a settler for ${RESIDENT_COST} food`,
-  farm: `Grows ${FOOD_PER_HARVEST} food every ${HARVEST_SECONDS} seconds`,
+  farm: `Grows food every ${HARVEST_SECONDS} seconds, not in winter`,
   workshop: "Makes your settlers gather faster",
   boat: "Built at a port, sails to other islands",
 };

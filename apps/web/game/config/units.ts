@@ -14,8 +14,8 @@ export const RESIDENT_COST = 10;
 /** Satiety of a unit that is full or fully charged. */
 export const MAX_NEED = 100;
 
-/** Ticks in which a unit loses one point of satiety. */
-export const TICKS_PER_SATIETY = 30;
+/** Ticks in which a robot loses one point of charge. */
+export const TICKS_PER_CHARGE = 30;
 
 interface Residents {
   readonly type: Unit["type"];

@@ -23,4 +23,5 @@ All third-party assets must be reviewed for licence compatibility before inclusi
 | `apps/web/public/assets/markers/`   | Coral contributors | Original, made for Coral | MIT     |
 | `apps/web/public/assets/units/`     | Coral contributors | Original, made for Coral | MIT     |
 | `apps/web/public/assets/icons/`     | Coral contributors | Original, made for Coral | MIT     |
+| `apps/web/public/assets/weather/`   | Coral contributors | Original, made for Coral | MIT     |
 | `apps/web/public/assets/buildings/` | Coral contributors | Original, made for Coral | MIT     |

@@ -1,9 +1,10 @@
 import { OBJECT_RESOURCES } from "../config/resources";
+import { getSeason, SEASON_EFFECTS } from "../config/seasons";
 import {
   EATS_BELOW,
   MAX_NEED,
   MEAL_SATIETY,
-  TICKS_PER_SATIETY,
+  TICKS_PER_CHARGE,
 } from "../config/units";
 import type { System } from "../core/engine";
 import type { Unit } from "../types/unit";
@@ -28,7 +29,11 @@ function live(state: WorldSnapshot, unit: Unit, tick: number): WorldSnapshot {
   const stockpile = state.stockpiles[unit.civilisation];
   let { food } = stockpile;
 
-  if (tick % TICKS_PER_SATIETY === 0) satiety = Math.max(satiety - 1, 0);
+  const ticksPerPoint =
+    unit.type === "settler"
+      ? SEASON_EFFECTS[getSeason(tick)].ticksPerHunger
+      : TICKS_PER_CHARGE;
+  if (tick % ticksPerPoint === 0) satiety = Math.max(satiety - 1, 0);
   if (unit.type === "settler" && satiety < EATS_BELOW && food > 0) {
     food--;
     satiety = Math.min(satiety + MEAL_SATIETY, MAX_NEED);

@@ -7,6 +7,7 @@ import { visitMarket } from "../actions/visit-market";
 import type { ActionResult } from "../actions/action-result";
 import { CameraController } from "../camera/camera-controller";
 import { isFinished } from "../config/buildings";
+import { getSeason, type Season } from "../config/seasons";
 import { PLAYER_CIVILISATION } from "../config/units";
 import type { Engine } from "../core/engine";
 import { createKeyboardInput } from "../input/keyboard-input";
@@ -39,6 +40,7 @@ export class WorldScene extends Phaser.Scene {
   private unitRenderer?: UnitRenderer;
   private unitBars?: UnitBars;
   private markers?: Markers;
+  private showSeasonOnTerrain?: (season: Season) => void;
   private objectRenderer?: ObjectRenderer;
   private preview?: PlacementPreview;
   private hoveredTile?: TilePosition;
@@ -55,7 +57,7 @@ export class WorldScene extends Phaser.Scene {
 
   create(): void {
     const { map } = this.world.getSnapshot();
-    renderTerrain(this, map);
+    this.showSeasonOnTerrain = renderTerrain(this, map);
     this.objectRenderer = new ObjectRenderer(this);
     this.preview = new PlacementPreview(this);
     this.unitRenderer = new UnitRenderer(this, map);
@@ -94,6 +96,7 @@ export class WorldScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, camera.apply);
     });
 
+    this.scene.launch("weather");
     this.engine.start();
   }
 
@@ -110,7 +113,11 @@ export class WorldScene extends Phaser.Scene {
     this.unitRenderer?.update(state, this.engine.tickProgress);
     this.unitBars?.update(state, this.engine.tickProgress);
     // The object under the pointer may have changed, so look again.
-    if (this.objectRenderer?.update(state.map)) this.lastHoverView = "";
+    const season = getSeason(this.engine.getSnapshot().tick);
+    this.showSeasonOnTerrain?.(season);
+    if (this.objectRenderer?.update(state.map, season)) {
+      this.lastHoverView = "";
+    }
     this.updateHover();
     this.updateSelection();
     this.updatePreview();

@@ -4,12 +4,7 @@ import {
 } from "@/components/common/build-menu";
 import { DetailsPanel } from "@/components/common/details-panel";
 import { resourceLabels } from "@/components/common/resource-icon";
-import {
-  BUILDINGS,
-  FOOD_PER_HARVEST,
-  isFinished,
-  type Building,
-} from "@/game/config/buildings";
+import { BUILDINGS, isFinished, type Building } from "@/game/config/buildings";
 import { OBJECT_RESOURCES } from "@/game/config/resources";
 import type {
   ObjectType,
@@ -78,7 +73,7 @@ function getEffect({
           : `Waiting for ${RESIDENT_COST} ${RESIDENTS[owner]?.supply}`,
       ];
     case "farm":
-      return ["Grows", `${FOOD_PER_HARVEST} food every ${HARVEST_SECONDS} s`];
+      return ["Grows", `Food every ${HARVEST_SECONDS} s`];
     case "workshop":
       return ["Effect", "Faster gathering"];
     default:
@@ -124,7 +119,9 @@ export function TileInfo({ tile, onClose }: TileInfoProps) {
       hint={
         tile.structure === "market"
           ? "Send a settler here to swap metal and energy for food, wood or stone."
-          : undefined
+          : building?.type === "farm"
+            ? "Gives 1 food at a time, 2 in autumn and none in winter."
+            : undefined
       }
       onClose={onClose}
     />
