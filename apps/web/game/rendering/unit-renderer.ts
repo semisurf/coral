@@ -1,8 +1,8 @@
 import type * as Phaser from "phaser";
-import { ASSET_SCALE, buildingKey, unitKey } from "../config/assets";
+import { asleepKey, ASSET_SCALE, buildingKey, unitKey } from "../config/assets";
 import { TICKS_PER_RESOURCE } from "../config/resources";
 import type { TerrainMap } from "../config/starter-map";
-import { TICKS_PER_TILE } from "../config/units";
+import { isAsleep, TICKS_PER_TILE } from "../config/units";
 import type { WorldPoint } from "../types/position";
 import type { Unit } from "../types/unit";
 import { isWater } from "../world/navigation/find-path";
@@ -58,8 +58,8 @@ export function placeUnit(
 
 /** Ticks of work a unit has done, which drives its working animation. */
 function getWorkTicks({ task }: Unit, map: TerrainMap): number {
-  if (!task || task.kind === "charge") return 0;
-  if (task.kind === "gather") return task.ticks;
+  if (task?.kind === "gather") return task.ticks;
+  if (task?.kind !== "build") return 0;
   return map.tiles[task.tile.row][task.tile.column].building?.progress ?? 0;
 }
 
@@ -81,13 +81,16 @@ export class UnitRenderer {
           ? (unit.stepTicks + tickProgress) / TICKS_PER_TILE
           : (getWorkTicks(unit, map) + tickProgress) / TICKS_PER_RESOURCE;
       const isSailing = isWater(this.map, unit.tile);
-      const isWorking = unit.task && unit.task.kind !== "charge";
+      const isWorking =
+        unit.task?.kind === "gather" || unit.task?.kind === "build";
       const isBusy = !isSailing && (unit.path.length > 0 || isWorking);
       const bob = isBusy
         ? Math.abs(Math.sin(stepProgress * Math.PI * 2)) * BOB_HEIGHT
         : 0;
+      // Someone who lies down fills the tile, as a building does.
+      const footOffset = isAsleep(unit) ? BUILDING_FOOT_OFFSET : FOOT_OFFSET;
       this.imageFor(unit)
-        .setPosition(ground.x, ground.y + FOOT_OFFSET - bob)
+        .setPosition(ground.x, ground.y + footOffset - bob)
         // Just below the objects on tiles at the same distance.
         .setDepth(depth + 0.4);
       if (isSailing) this.showBoat(unit, tickProgress);
@@ -135,14 +138,17 @@ export class UnitRenderer {
   }
 
   private imageFor(unit: Unit): Phaser.GameObjects.Image {
+    const standing = unitKey(unit);
+    const texture = isAsleep(unit) ? asleepKey(standing) : standing;
     let image = this.images.get(unit.id);
     if (!image) {
       image = this.scene.add
-        .image(0, 0, unitKey(unit))
+        .image(0, 0, texture)
         .setOrigin(0.5, 1)
         .setScale(1 / ASSET_SCALE);
       this.images.set(unit.id, image);
     }
+    if (image.texture.key !== texture) image.setTexture(texture);
     return image;
   }
 }

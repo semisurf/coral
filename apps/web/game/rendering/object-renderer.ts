@@ -2,6 +2,8 @@ import type * as Phaser from "phaser";
 import {
   ASSET_SCALE,
   buildingKey,
+  LAMPLIGHT_KEY,
+  litKey,
   objectKey,
   regrowthKey,
   seasonalKey,
@@ -21,7 +23,14 @@ import {
 export interface RenderedObject {
   readonly tile: TilePosition;
   readonly image: Phaser.GameObjects.Image;
+  /** Lit windows and the light around them, for buildings that have them. */
+  readonly lamps: readonly Phaser.GameObjects.Image[];
 }
+
+/** In front of the dark that is laid over the map at night. */
+const LAMPLIGHT_DEPTH = 9001;
+/** From the ground to the middle of the light around a building. */
+const LAMPLIGHT_OFFSET_Y = 8;
 
 interface Appearance {
   readonly texture: string;
@@ -100,6 +109,15 @@ export class ObjectRenderer {
     return true;
   }
 
+  /** Lights the windows, where 0 is off and 1 is fully lit. */
+  setLamps(strength: number): void {
+    for (const { lamps } of this.rendered.values()) {
+      for (const lamp of lamps) {
+        lamp.setAlpha(strength).setVisible(strength > 0);
+      }
+    }
+  }
+
   private updateTile(position: TilePosition, tile: Tile, season: Season): void {
     const key = `${position.column},${position.row}`;
     const current = this.rendered.get(key);
@@ -108,14 +126,29 @@ export class ObjectRenderer {
     if (current?.image.texture.key === texture) return;
 
     current?.image.destroy();
+    for (const lamp of current?.lamps ?? []) lamp.destroy();
     this.rendered.delete(key);
     if (!appearance || !texture) return;
     const { x, y } = tileSurface(position, tile.height);
-    const image = this.scene.add
-      .image(x, y + appearance.footOffset, texture)
-      .setOrigin(0.5, 1)
-      .setScale(1 / ASSET_SCALE)
-      .setDepth(tileDepth(position) + appearance.depth);
-    this.rendered.set(key, { tile: position, image });
+    const depth = tileDepth(position) + appearance.depth;
+    const add = (key: string) =>
+      this.scene.add
+        .image(x, y + appearance.footOffset, key)
+        .setOrigin(0.5, 1)
+        .setScale(1 / ASSET_SCALE)
+        .setDepth(depth);
+    const image = add(texture);
+    const windows = litKey(appearance.texture);
+    const lamps = windows
+      ? [
+          add(windows),
+          this.scene.add
+            .image(x, y - LAMPLIGHT_OFFSET_Y, LAMPLIGHT_KEY)
+            .setScale(1 / ASSET_SCALE)
+            .setDepth(LAMPLIGHT_DEPTH),
+        ]
+      : [];
+    for (const lamp of lamps) lamp.setVisible(false);
+    this.rendered.set(key, { tile: position, image, lamps });
   }
 }

@@ -11,15 +11,17 @@ import {
   RESOURCE_TYPES,
   type ResourceType,
 } from "../config/resources";
-import { takesOrders } from "../config/units";
+import { isNight } from "../config/day-cycle";
+import { needsSleep, takesOrders } from "../config/units";
 import type { System } from "../core/engine";
 import type { Random } from "../core/random";
 import type { TilePosition } from "../types/position";
 import type { Civilisation, Unit } from "../types/unit";
-import { isBerth } from "../world/navigation/find-path";
+import { isBerth, isWater } from "../world/navigation/find-path";
 import { countBuildings } from "../world/state/count-buildings";
 import type { WorldState } from "../world/state/world-state";
 import { decideForDog } from "./dog-agent";
+import { goToBed } from "./night-agent";
 import { findTiles, pickNearby, resumeBuilding, stroll } from "./orders";
 import { decideForSettler } from "./settler-agent";
 
@@ -111,15 +113,22 @@ function decide(world: WorldState, actor: Unit, random: Random): void {
 
 /**
  * Decides what idle units do next. The player's settlers are left alone unless
- * auto play is on, but dogs always decide for themselves. All act through the same checked actions as the player.
+ * auto play is on, but dogs always decide for themselves. At night everyone on
+ * land goes to bed, except robots. All act through the same checked actions as
+ * the player.
  */
 export function createCivilisationAgent(world: WorldState): System {
   return {
     name: "civilisation-agent",
-    update({ random }) {
+    update({ tick, random }) {
       for (const { id, type } of world.getSnapshot().units) {
         const actor = world.getUnit(id);
         if (!actor) continue;
+        const { map } = world.getSnapshot();
+        if (isNight(tick) && needsSleep(actor) && !isWater(map, actor.tile)) {
+          goToBed(world, actor, random);
+          continue;
+        }
         const isPlayers = takesOrders(actor);
         if (isPlayers && !world.getSnapshot().isAutoPlay) continue;
         if (actor.path.length > 0 || actor.task) continue;

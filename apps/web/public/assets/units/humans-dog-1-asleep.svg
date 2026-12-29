@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26">
+  <defs>
+    <clipPath id="lying">
+      <path d="M0 0H26V14.500H0Z"/>
+    </clipPath>
+  </defs>
+  <ellipse cx="13" cy="15.500" rx="10.500" ry="3.500" fill="#112e31" fill-opacity=".25"/>
+  <g transform="translate(0 2)" clip-path="url(#lying)">
+  <path d="M21 10Q24 8 23 4.800" fill="none" stroke="#c98644" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M16.200 12H18.200V18H16Z" fill="#8f5626"/>
+  <path d="M10 12H12V18H9.800Z" fill="#8f5626"/>
+  <path d="M8.500 8.500Q15 6.800 20.500 8.500Q22 10 21 13.300Q15 15 9 13.500Z" fill="#d9974f"/>
+  <path d="M9 12Q15 13.800 21.300 11.800L21 13.300Q15 15 9 13.500Z" fill="#b87635"/>
+  <path d="M18.600 12.500H20.900V18.300H18.500Z" fill="#c98644"/>
+  <path d="M8.300 11.500H10.800V18.300H8.200Z" fill="#d9974f"/>
+  <path d="M8.200 16.800H10.800V18.300H8.200ZM18.500 16.800H20.900V18.300H18.500Z" fill="#fbeed6"/>
+  <path d="M13.200 7.600Q16.500 6.900 18.500 7.700Q17.600 10.500 15.200 10.500Q13.400 10 13.200 7.600Z" fill="#fbeed6"/>
+  <path d="M4.500 3.500Q8 1.500 11 4Q12 8 10.500 10.500Q7.500 12 4.800 10.200Q3.500 7 4.500 3.500Z" fill="#e3a45c"/>
+  <path d="M1.300 7.800Q3 6 6.300 6.800Q7.500 9.500 6 10.900Q3 11.500 1.500 10Z" fill="#fbeed6"/>
+  <ellipse cx="1.900" cy="7.900" rx="1.200" ry="1" fill="#33241a"/>
+  <path d="M5 5.600Q6 6.500 7 5.600" fill="none" stroke="#33241a" stroke-width=".8" stroke-linecap="round"/>
+  <path d="M8.500 2.600Q12.500 2 13 5.500Q13.300 9 11.300 9.300Q9 7 8.500 2.600Z" fill="#8f5626"/>
+  <path d="M7.600 11.300Q9.800 11.900 11.200 10.300" fill="none" stroke="#e8584a" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="8.8" cy="12.3" r="1" fill="#f3cf55"/>
+  </g>
+</svg>

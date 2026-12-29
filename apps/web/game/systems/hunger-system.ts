@@ -2,8 +2,10 @@ import { OBJECT_RESOURCES } from "../config/resources";
 import { getSeason, SEASON_EFFECTS } from "../config/seasons";
 import {
   EATS_BELOW,
+  isAsleep,
   MAX_NEED,
   MEAL_SATIETY,
+  SLEEP_HUNGER_FACTOR,
   TICKS_PER_CHARGE,
 } from "../config/units";
 import type { System } from "../core/engine";
@@ -13,7 +15,8 @@ import type { WorldSnapshot, WorldState } from "../world/state/world-state";
 /** A starving or flat unit stops working, unless that work will help it. */
 function stopIfWeak(unit: Unit, { map }: WorldSnapshot): Unit {
   const { satiety, task } = unit;
-  if (satiety > 0 || !task || task.kind === "charge") return unit;
+  if (satiety > 0 || !task) return unit;
+  if (task.kind === "charge" || task.kind === "sleep") return unit;
   const { object } = map.tiles[task.tile.row][task.tile.column];
   const isGatheringFood =
     task.kind === "gather" &&
@@ -32,7 +35,8 @@ function live(state: WorldSnapshot, unit: Unit, tick: number): WorldSnapshot {
 
   const ticksPerPoint =
     unit.type === "settler"
-      ? SEASON_EFFECTS[getSeason(tick)].ticksPerHunger
+      ? SEASON_EFFECTS[getSeason(tick)].ticksPerHunger *
+        (isAsleep(unit) ? SLEEP_HUNGER_FACTOR : 1)
       : TICKS_PER_CHARGE;
   if (tick % ticksPerPoint === 0) satiety = Math.max(satiety - 1, 0);
   if (unit.type === "settler" && satiety < EATS_BELOW && food > 0) {

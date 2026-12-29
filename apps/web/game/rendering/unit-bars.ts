@@ -1,5 +1,5 @@
 import type * as Phaser from "phaser";
-import { MAX_NEED } from "../config/units";
+import { isAsleep, MAX_NEED } from "../config/units";
 import type { WorldSnapshot } from "../world/state/world-state";
 import { placeUnit } from "./unit-renderer";
 
@@ -25,7 +25,7 @@ export class UnitBars {
   update({ map, units }: WorldSnapshot, tickProgress: number): void {
     this.graphics.clear();
     for (const unit of units) {
-      if (unit.type === "dog") continue;
+      if (unit.type === "dog" || isAsleep(unit)) continue;
       const { x, y } = placeUnit(unit, map, tickProgress).ground;
       this.drawBar(
         x,

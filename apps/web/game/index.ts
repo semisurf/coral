@@ -19,6 +19,7 @@ import { createHungerSystem } from "./systems/hunger-system";
 import { createMovementSystem } from "./systems/movement-system";
 import { createRegrowthSystem } from "./systems/regrowth-system";
 import { createSettlementSystem } from "./systems/settlement-system";
+import { createSleepSystem } from "./systems/sleep-system";
 import { createWorld } from "./world/state/create-world";
 import { WorldState } from "./world/state/world-state";
 
@@ -52,6 +53,7 @@ export function createGame(
       tick: saved.tick,
     }),
     systems: [
+      createSleepSystem(world),
       createCivilisationAgent(world),
       createMovementSystem(world),
       createGatheringSystem(world),

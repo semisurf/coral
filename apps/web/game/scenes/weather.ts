@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import { ASSET_SCALE, weatherKey } from "../config/assets";
+import { getLight } from "../config/day-cycle";
 import { getSeason, type Season } from "../config/seasons";
 import type { Engine } from "../core/engine";
 
@@ -65,6 +66,7 @@ const weather: Readonly<Record<Season, Weather>> = {
 /** Seasonal light, rain, leaves and snow in front of the map. */
 export class WeatherScene extends Phaser.Scene {
   private season?: Season;
+  private tint?: Phaser.GameObjects.Rectangle;
   private emitter?: Phaser.GameObjects.Particles.ParticleEmitter;
 
   constructor(private readonly engine: Engine) {
@@ -86,6 +88,8 @@ export class WeatherScene extends Phaser.Scene {
       this.season = season;
       this.draw();
     }
+    // The colour of the season is that of sunlight, so it fades at night.
+    this.tint?.setAlpha(1 - getLight(tick).lamps);
     const isPaused = status === "paused";
     if (this.emitter && this.emitter.active === isPaused) {
       if (isPaused) this.emitter.pause();
@@ -100,7 +104,7 @@ export class WeatherScene extends Phaser.Scene {
 
     const { width, height } = this.scale;
     const { light, falling } = weather[this.season];
-    this.add.rectangle(0, 0, width, height, ...light).setOrigin(0);
+    this.tint = this.add.rectangle(0, 0, width, height, ...light).setOrigin(0);
     const isCalm = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;

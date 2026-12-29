@@ -34,6 +34,9 @@ export const EATS_BELOW = 50;
 /** Satiety from one piece of food. */
 export const MEAL_SATIETY = 20;
 
+/** How many times slower settlers get hungry in their sleep. */
+export const SLEEP_HUNGER_FACTOR = 2;
+
 /** Satiety a robot gains in each tick at a charger. */
 export const CHARGE_PER_TICK = 1;
 
@@ -46,6 +49,13 @@ export const takesOrders = ({
   civilisation,
 }: Pick<Unit, "type" | "civilisation">) =>
   civilisation === PLAYER_CIVILISATION && type !== "dog";
+
+/** Whether a unit sleeps at night. Robots work on. */
+export const needsSleep = ({ type }: Pick<Unit, "type">) => type !== "robot";
+
+/** Whether a unit is sleeping now, and not still on its way to bed. */
+export const isAsleep = ({ path, task }: Pick<Unit, "path" | "task">) =>
+  task?.kind === "sleep" && path.length === 0;
 
 /** The number at the end of a unit's ID, which gives it its own look. */
 export const getUnitNumber = ({ id }: Pick<Unit, "id">) =>

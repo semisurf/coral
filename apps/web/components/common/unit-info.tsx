@@ -1,6 +1,6 @@
 import { DetailsPanel } from "@/components/common/details-panel";
 import { NeedMeter } from "@/components/common/need-meter";
-import { isWoman, takesOrders } from "@/game/config/units";
+import { isAsleep, isWoman, takesOrders } from "@/game/config/units";
 import type { Unit, UnitTask } from "@/game/types/unit";
 
 const typeLabels: Record<Unit["type"], string> = {
@@ -18,15 +18,15 @@ const taskLabels: Record<UnitTask["kind"], string> = {
   gather: "Gathering",
   build: "Building",
   charge: "Charging",
+  sleep: "Sleeping",
 };
 
-function getStatus(
-  { type, path, task, satiety }: Unit,
-  isAfloat: boolean,
-): string {
+function getStatus(unit: Unit, isAfloat: boolean): string {
+  const { type, path, task, satiety } = unit;
   if (satiety === 0 && !task) {
     return type === "robot" ? "Out of charge" : "Too hungry to work";
   }
+  if (task?.kind === "sleep" && !isAsleep(unit)) return "Going to bed";
   if (path.length > 0) return isAfloat ? "Sailing" : "Walking";
   if (task) return taskLabels[task.kind];
   return isAfloat ? "In a boat" : "Idle";
@@ -82,7 +82,9 @@ export function UnitInfo({ unit, number, isAfloat, onClose }: UnitInfoProps) {
             ? "Follows the robots around. It doesn't take orders."
             : "Follows your settlers, or stays around its dog house. It doesn't take orders."
           : takesOrders(unit)
-            ? "Click a tile to go there, or something on it to gather."
+            ? isAsleep(unit)
+              ? "Give an order to wake them up."
+              : "Click a tile to go there, or something on it to gather."
             : "They look after themselves and don't take orders."
       }
       onClose={onClose}

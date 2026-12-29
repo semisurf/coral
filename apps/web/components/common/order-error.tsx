@@ -9,6 +9,7 @@ const errorMessages: Record<ActionError, string> = {
   "not-yours": "That belongs to someone else.",
   "cannot-build": "This civilisation can't build that.",
   "cannot-work": "A dog can't do that.",
+  "cannot-sleep": "Robots don't sleep.",
   "cannot-trade": "You can't trade that here.",
   "not-at-market": "Send a settler to the city's market to trade.",
   "cannot-charge": "Only robots can charge here.",

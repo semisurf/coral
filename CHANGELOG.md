@@ -37,6 +37,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A look of its own for every settler, citizen and robot.
 - Auto play, a switch that lets your settlers gather, build and sail on their own. It is off in a new world.
 - Four seasons of five minutes each, with their own effects, artwork and weather, shown beside the speed controls.
+- Day and night, with changing light, glowing windows and a sun or moon beside the season. Settlers, city people and dogs go home to sleep, and robots work on.
 - New settlers, who move into finished houses in return for food.
 - Build menu with a house, farm and workshop for land and a boat for sailing on water.
 - Gathering of wood, stone and food from trees, rocks and bushes.

@@ -70,6 +70,16 @@ const seasonalArtwork: Readonly<Partial<Record<string, readonly Season[]>>> = {
   "buildings/dog-house": ["winter"],
 };
 
+/** Buildings with a second image of only their lit windows. */
+const litArtwork: readonly string[] = [
+  "buildings/house",
+  "buildings/robot-house",
+  "buildings/workshop",
+  "city/apartment",
+  "city/tower",
+  "city/greenhouse",
+];
+
 type WeatherType = "rain" | "leaf" | "snowflake";
 const weatherTypes: readonly WeatherType[] = ["rain", "leaf", "snowflake"];
 
@@ -97,6 +107,11 @@ export const unitKey = (unit: Pick<Unit, "id" | "type" | "civilisation">) => {
   const look = ((getUnitNumber(unit) - 1) % looks) + 1;
   return lookKey(unit.civilisation, unit.type, look);
 };
+/** The look of a unit that is asleep. Robots have none. */
+export const asleepKey = (key: string) => `${key}-asleep`;
+/** The lit windows of a building, if it has any. */
+export const litKey = (key: string) =>
+  litArtwork.includes(key) ? `${key}-lit` : undefined;
 export const buildingKey = (
   building: BuildingType,
   owner: Civilisation,
@@ -105,6 +120,11 @@ export const buildingKey = (
   `buildings/${owner === "robots" ? "robot-" : ""}${building}${isFinished ? "" : "-site"}`;
 
 export const weatherKey = (weather: WeatherType) => `weather/${weather}`;
+
+/** The soft light around lit windows. */
+export const LAMPLIGHT_KEY = "weather/lamplight";
+/** The letter that rises from someone who is asleep. */
+export const SLEEP_MARK_KEY = "markers/sleep";
 
 /** The texture to use in a season instead of the usual one, if it has its own. */
 export const seasonalKey = (key: string, season: Season) =>
@@ -121,11 +141,14 @@ export const ASSET_KEYS: readonly string[] = [
     Object.entries(unitLooks[civilisation]).flatMap(([type, looks]) =>
       Array.from({ length: looks }, (_, index) =>
         lookKey(civilisation, type, index + 1),
-      ),
+      ).flatMap((key) => (type === "robot" ? [key] : [key, asleepKey(key)])),
     ),
   ),
   ...Object.values(structureArtwork),
   ...weatherTypes.map(weatherKey),
+  ...litArtwork.map((key) => `${key}-lit`),
+  LAMPLIGHT_KEY,
+  SLEEP_MARK_KEY,
   ...Object.keys(seasonalArtwork).flatMap((key) =>
     SEASONS.map((season) => seasonalKey(key, season)).filter(
       (seasonal) => seasonal !== key,

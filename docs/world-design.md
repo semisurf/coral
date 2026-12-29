@@ -26,6 +26,14 @@ Frozen water, droughts and longer summer days are part of the full design below,
 - **Autumn:** Changing foliage, crop harvesting, falling temperatures and resource stockpiling.
 - **Winter:** Snowfall, frozen water, reduced agricultural production and increased survival demands.
 
+## Day and Night
+
+A day lasts two and a half minutes at normal speed, of which the last 50 seconds are night. It follows from the simulation clock, so each season has two days.
+
+- At night settlers, city people and dogs walk home and sleep beside it until sunrise. Without a home they can reach, they sleep where they are. Robots work on.
+- Settlers finish the piece they are gathering first. Without auto play, the player's orders come before sleep, and an order wakes a sleeper.
+- Settlers get hungry half as fast while they sleep.
+
 ## World Simulation Requirements
 
 - Procedurally generated terrain and environments.

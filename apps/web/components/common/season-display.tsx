@@ -1,6 +1,7 @@
-import { ChevronDown, Flower2, Leaf, Snowflake, Sun } from "lucide-react";
+import { ChevronDown, Flower2, Leaf, Moon, Snowflake, Sun } from "lucide-react";
 import { ClosablePanel } from "@/components/common/closable-panel";
 import { Button } from "@/components/ui/button";
+import { getTicksToChange, isNight } from "@/game/config/day-cycle";
 import {
   getSeason,
   getSeasonTicksLeft,
@@ -41,13 +42,22 @@ const seasons: Record<
   },
 };
 
+/** Time that a number of ticks takes at normal speed, in minutes and seconds. */
+function formatTicks(ticks: number): string {
+  const seconds = Math.ceil((ticks * SIMULATION_CONFIG.stepMs) / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
 interface SeasonDisplayProps {
   tick: number;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
 }
 
-/** The season and the time left in it. Opens to tell what each season does. */
+/**
+ * The season, the time left in it and whether it is day or night. Opens to tell
+ * what each season does.
+ */
 export function SeasonDisplay({
   tick,
   isOpen,
@@ -55,16 +65,15 @@ export function SeasonDisplay({
 }: SeasonDisplayProps) {
   const current = getSeason(tick);
   const { label, icon: Icon, color } = seasons[current];
-  const seconds = Math.ceil(
-    (getSeasonTicksLeft(tick) * SIMULATION_CONFIG.stepMs) / 1000,
-  );
-  const timeLeft = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const isDark = isNight(tick);
+  const TimeIcon = isDark ? Moon : Sun;
+  const timeColor = isDark ? "text-[#4a5fa8]" : "text-[#c47a0c]";
 
   return (
     <div className="relative" data-keeps-panel-open>
       <Button
         variant="ghost"
-        className="gap-1.5 px-1.5 has-[>svg]:px-1.5 max-[380px]:has-[>svg]:px-0.5 pointer-coarse:h-10"
+        className="gap-1.5 max-[380px]:gap-0.5 px-1.5 has-[>svg]:px-1.5 max-[380px]:has-[>svg]:px-0.5 pointer-coarse:h-10"
         aria-expanded={isOpen}
         onClick={() => onOpenChange(!isOpen)}
       >
@@ -75,12 +84,14 @@ export function SeasonDisplay({
         </span>
         <span className="min-w-8 text-muted-foreground tabular-nums">
           <span className="sr-only">Time left: </span>
-          {timeLeft}
+          {formatTicks(getSeasonTicksLeft(tick))}
         </span>
+        <TimeIcon aria-hidden className={cn("size-4", timeColor)} />
+        <span className="sr-only">{isDark ? "Night" : "Day"}</span>
         <ChevronDown
           aria-hidden
           className={cn(
-            "size-3.5 text-muted-foreground transition-transform max-[520px]:hidden",
+            "size-3.5 text-muted-foreground transition-transform max-[520px]:hidden [@media(max-height:480px)]:hidden",
             isOpen && "rotate-180",
           )}
         />
@@ -91,6 +102,24 @@ export function SeasonDisplay({
           onClose={() => onOpenChange(false)}
           className="absolute top-full right-0 z-10 mt-3 max-h-[calc(100dvh-6rem)] w-72 max-w-none shadow-lg max-[430px]:-right-6 max-[359px]:-right-14"
         >
+          <div className="flex gap-2 rounded-md border p-2">
+            <TimeIcon
+              aria-hidden
+              className={cn("mt-0.5 size-4 shrink-0", timeColor)}
+            />
+            <div>
+              <p className="font-medium">
+                {isDark ? "Night" : "Day"}
+                <span className="font-normal text-muted-foreground tabular-nums">
+                  {isDark ? " · sunrise in " : " · sunset in "}
+                  {formatTicks(getTicksToChange(tick))}
+                </span>
+              </p>
+              <p className="text-xs text-muted-foreground">
+                At night everyone but the robots goes home to sleep.
+              </p>
+            </div>
+          </div>
           <ul className="grid gap-1">
             {SEASONS.map((season) => {
               const {

@@ -172,17 +172,22 @@ export function findUnitPath(
   return route && [...currentStep, ...route];
 }
 
-/** Finds a path to free land next to a tile, from where a unit can work on it. */
+/**
+ * Finds a path to free land next to a tile, from where a unit can work on it.
+ * Only the tiles beside it that pass the check count.
+ */
 export function findPathBeside(
   state: WorldSnapshot,
   unit: Unit,
   target: TilePosition,
+  isWanted: (tile: TilePosition) => boolean = () => true,
 ): TilePosition[] | undefined {
   const { map, units } = state;
   return findUnitPath(state, unit, {
     isGoal: (tile) =>
       !isWater(map, tile) &&
       isWithinReach(map, tile, target) &&
+      isWanted(tile) &&
       !isReserved(units, unit, tile),
     canBoard: false,
   });

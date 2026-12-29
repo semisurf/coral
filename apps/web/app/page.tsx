@@ -54,7 +54,7 @@ const questions = [
   {
     question: "What can I do in the game today?",
     answer:
-      "You start with two settlers and a dog on a green island. You can gather wood, stone and food, build up to three houses that each bring a settler, add a farm, a workshop and a dog house, and sail a boat to two more islands: one where robots live, and a city that humans and robots share, with a market to trade in. The seasons change every five minutes. Settlers get hungry, most of all in winter, so keep some food in the bag.",
+      "You start with two settlers and a dog on a green island. You can gather wood, stone and food, build up to three houses that each bring a settler, add a farm, a workshop and a dog house, and sail a boat to two more islands: one where robots live, and a city that humans and robots share, with a market to trade in. The seasons change every five minutes, and at night everyone but the robots goes home to sleep. Settlers get hungry, most of all in winter, so keep some food in the bag.",
   },
   {
     question: "Where are the AI agents?",

@@ -16,6 +16,7 @@ export type ActionError =
   | "cannot-charge"
   | "cannot-build"
   | "cannot-work"
+  | "cannot-sleep"
   | "cannot-trade"
   | "not-at-market";
 

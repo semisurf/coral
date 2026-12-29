@@ -8,7 +8,12 @@ export type UnitTask =
       /** Ticks already spent on the next piece. */
       readonly ticks: number;
     }
-  | { readonly kind: "build" | "charge"; readonly tile: TilePosition };
+  | { readonly kind: "build" | "charge"; readonly tile: TilePosition }
+  | {
+      readonly kind: "sleep";
+      /** The home the unit sleeps beside, or the tile it sleeps on. */
+      readonly tile: TilePosition;
+    };
 
 export type Civilisation = "humans" | "robots" | "hybrids";
 

@@ -7,15 +7,18 @@ import { visitMarket } from "../actions/visit-market";
 import type { ActionResult } from "../actions/action-result";
 import { CameraController } from "../camera/camera-controller";
 import { isFinished } from "../config/buildings";
+import { getLight } from "../config/day-cycle";
 import { getSeason, type Season } from "../config/seasons";
-import { PLAYER_CIVILISATION, takesOrders } from "../config/units";
+import { isAsleep, PLAYER_CIVILISATION, takesOrders } from "../config/units";
 import type { Engine } from "../core/engine";
 import { createKeyboardInput } from "../input/keyboard-input";
 import { bindPointerInput } from "../input/pointer-input";
 import type { Selection } from "../input/selection";
+import { Daylight } from "../rendering/daylight";
 import { clampToMap, tileToWorld } from "../rendering/isometric";
 import { ObjectRenderer } from "../rendering/object-renderer";
 import { PlacementPreview } from "../rendering/placement-preview";
+import { SleepMarks } from "../rendering/sleep-marks";
 import { renderTerrain } from "../rendering/terrain-renderer";
 import { TileMarker } from "../rendering/tile-marker";
 import { pickTile } from "../rendering/tile-picker";
@@ -39,6 +42,8 @@ export class WorldScene extends Phaser.Scene {
   private updateKeyboard?: (deltaMs: number) => void;
   private unitRenderer?: UnitRenderer;
   private unitBars?: UnitBars;
+  private sleepMarks?: SleepMarks;
+  private daylight?: Daylight;
   private markers?: Markers;
   private showSeasonOnTerrain?: (season: Season) => void;
   private objectRenderer?: ObjectRenderer;
@@ -62,6 +67,8 @@ export class WorldScene extends Phaser.Scene {
     this.preview = new PlacementPreview(this);
     this.unitRenderer = new UnitRenderer(this, map);
     this.unitBars = new UnitBars(this);
+    this.sleepMarks = new SleepMarks(this);
+    this.daylight = new Daylight(this, map);
     this.markers = {
       hover: new TileMarker(this, "tile-hover", map),
       selected: new TileMarker(this, "tile-selected", map),
@@ -112,12 +119,18 @@ export class WorldScene extends Phaser.Scene {
     const state = this.world.getSnapshot();
     this.unitRenderer?.update(state, this.engine.tickProgress);
     this.unitBars?.update(state, this.engine.tickProgress);
+    const { tick } = this.engine.getSnapshot();
+    const now = tick + this.engine.tickProgress;
+    this.sleepMarks?.update(state, now);
+    const light = getLight(now);
+    this.daylight?.update(light);
     // The object under the pointer may have changed, so look again.
-    const season = getSeason(this.engine.getSnapshot().tick);
+    const season = getSeason(tick);
     this.showSeasonOnTerrain?.(season);
     if (this.objectRenderer?.update(state.map, season)) {
       this.lastHoverView = "";
     }
+    this.objectRenderer?.setLamps(light.lamps);
     this.updateHover();
     this.updateSelection();
     this.updatePreview();
@@ -161,7 +174,11 @@ export class WorldScene extends Phaser.Scene {
         ? this.world.getUnit(selected.unitId)
         : undefined;
 
-    target.showOnTile(unit?.task?.tile ?? unit?.path.at(-1));
+    target.showOnTile(
+      unit && !isAsleep(unit)
+        ? (unit.task?.tile ?? unit.path.at(-1))
+        : undefined,
+    );
     if (unit) {
       const { ground, depth } = placeUnit(
         unit,

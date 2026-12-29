@@ -67,7 +67,7 @@ const savedUnit = z.object({
   task: z
     .discriminatedUnion("kind", [
       z.object({ kind: z.literal("gather"), tile: position, ticks: count }),
-      z.object({ kind: z.enum(["build", "charge"]), tile: position }),
+      z.object({ kind: z.enum(["build", "charge", "sleep"]), tile: position }),
     ])
     .optional(),
 });
